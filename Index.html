@@ -1,0 +1,1933 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SEAWORLD 부두 안전순회점검 통합 웹앱</title>
+  <style>
+    :root {
+      --bg: #F4F6F9; --card: #FFFFFF; --sub: #F8FAFC; --line: #E2E8F0; --line-s: #CBD5E1;
+      --txt: #0F172A; --txt-s: #475569; --txt-m: #64748B; --navy: #0F294A; --navy-h: #163A66;
+      --red: #DC2626; --red-bg: #FEF2F2; --amb: #D97706; --amb-bg: #FFFBEB;
+      --grn: #059669; --grn-bg: #ECFDF5; --ind: #4F46E5; --ind-bg: #EEF2FF;
+      --sh: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    }
+    html.dark {
+      --bg: #0B1120; --card: #131C31; --sub: #1E293B; --line: #273449; --line-s: #334155;
+      --txt: #F1F5F9; --txt-s: #CBD5E1; --txt-m: #94A3B8; --navy: #1E3A5F; --navy-h: #254875;
+      --red: #F87171; --red-bg: rgba(220,38,38,.18); --amb: #FBBF24; --amb-bg: rgba(217,119,6,.18);
+      --grn: #34D399; --grn-bg: rgba(5,150,105,.18); --ind: #818CF8; --ind-bg: rgba(79,70,229,.2);
+      --sh: 0 1px 4px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg); color: var(--txt); font-size: 14px; line-height: 1.45;
+      overflow-x: hidden; padding-bottom: 76px;
+    }
+    @media (min-width: 640px) { body { padding-bottom: 24px; } }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; padding: 0; }
+    svg.ic { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; shrink: 0; display: inline-block; vertical-align: middle; }
+
+    /* Layout & Primitives */
+    .hdr { position: sticky; top: 0; z-index: 30; background: #0F294A; color: #FFF; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+    .hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+    .hdr-btn { height: 36px; min-width: 36px; padding: 0 8px; border-radius: 10px; background: rgba(255,255,255,.12); color: #FFF; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; transition: background .15s; }
+    .hdr-btn:hover { background: rgba(255,255,255,.22); }
+    .seg-bar { display: flex; align-items: center; gap: 3px; }
+    .seg-blk { width: 10px; height: 14px; border-radius: 3px; transition: transform .12s; }
+    .seg-blk:hover { transform: scaleY(1.2); }
+    @media (min-width: 640px) { .seg-blk { width: 14px; } }
+    .hdr-rem { display: flex; align-items: center; gap: 6px; padding: 0 10px 8px; overflow-x: auto; }
+    @media (min-width: 640px) { .hdr-rem { display: none; } }
+
+    .nav-top { display: none; grid-template-columns: repeat(4, 1fr); background: #0B203B; border-top: 1px solid rgba(255,255,255,.14); }
+    @media (min-width: 640px) { .nav-top { display: grid; } }
+    .nav-btn { padding: 10px 6px; font-size: 12.5px; font-weight: 700; color: #CBD5E1; border-bottom: 2.5px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .nav-btn.act { color: #FFF; border-bottom-color: #FBBF24; background: rgba(255,255,255,.08); }
+
+    .nav-bot { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
+    @media (min-width: 640px) { .nav-bot { display: none; } }
+    .mnav-btn { padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--txt-m); }
+    .mnav-btn.act { color: #0F294A; }
+    html.dark .mnav-btn.act { color: #FBBF24; }
+
+    .main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh); padding: 12px; }
+    .sub-box { background: var(--sub); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .grid2 { grid-template-columns: repeat(2, 1fr); }
+      .grid3 { grid-template-columns: repeat(2, 1fr); }
+      .grid4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 1024px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .btn { min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line-s); background: var(--card); color: var(--txt); transition: opacity .12s, background .12s; white-space: nowrap; }
+    .btn:active { opacity: .8; }
+    .btn-sm { min-height: 32px; padding: 0 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-navy { background: #0F294A; border-color: #0F294A; color: #FFF; }
+    .btn-navy:hover { background: var(--navy-h); }
+    .btn-grn { background: #059669; border-color: #059669; color: #FFF; }
+    .btn-red { background: #DC2626; border-color: #DC2626; color: #FFF; }
+    .btn-amb { background: #FBBF24; border-color: #F59E0B; color: #0F172A; }
+    .btn-sub { background: var(--sub); border-color: var(--line); color: var(--txt-s); }
+
+    .inp { width: 100%; background: var(--card); color: var(--txt); border: 1.5px solid var(--line-s); border-radius: 10px; padding: 8px 10px; font-size: 13px; outline: none; }
+    .inp:focus { border-color: #0F294A; }
+    html.dark .inp:focus { border-color: #60A5FA; }
+    .lbl { display: block; font-size: 11px; font-weight: 700; color: var(--txt-m); margin-bottom: 4px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .b-grn { background: var(--grn-bg); color: var(--grn); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .b-amb { background: var(--amb-bg); color: var(--amb); }
+    .b-ind { background: var(--ind-bg); color: var(--ind); }
+    .b-mut { background: var(--sub); color: var(--txt-m); border: 1px solid var(--line); }
+
+    .kbd { display: none; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 5px; border: 1px solid rgba(148,163,184,.45); background: rgba(148,163,184,.15); margin-left: 3px; }
+    @media (min-width: 768px) { .kbd { display: inline-block; } }
+
+    .no-sb::-webkit-scrollbar { display: none; }
+    .no-sb { -ms-overflow-style: none; scrollbar-width: none; }
+    .p43 { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: #0F172A; display: flex; align-items: center; justify-content: center; }
+    .p43 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .b-card { border-left: 5px solid var(--line-s); cursor: pointer; transition: box-shadow .15s; }
+    .b-card:hover { box-shadow: 0 4px 12px rgba(15,23,42,.1); }
+    .st-done { border-left-color: #10B981; }
+    .st-draft { border-left-color: #F59E0B; }
+    .st-none { border-left-color: #EF4444; }
+    .st-skip { border-left-color: #94A3B8; }
+
+    .chip-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip { padding: 5px 10px; border-radius: 999px; background: var(--sub); border: 1px solid var(--line-s); font-size: 11.5px; font-weight: 700; color: var(--txt-s); white-space: nowrap; flex-shrink: 0; }
+    .chip:hover { border-color: #0F294A; color: var(--txt); }
+
+    .cal-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
+    .cal-tbl th { font-size: 10.5px; color: var(--txt-m); padding: 4px 2px; font-weight: 700; }
+    .cal-tbl td { border: 1px solid var(--line); padding: 4px 2px; cursor: pointer; vertical-align: middle; }
+    .cal-sel { outline: 2px solid #0F294A; background: var(--amb-bg); }
+    html.dark .cal-sel { outline-color: #FBBF24; }
+
+    .subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--sub); padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
+    .subtab { padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; color: var(--txt-m); text-align: center; }
+    .subtab.act { background: #0F294A; color: #FFF; }
+
+    .prog-track { width: 100%; height: 10px; border-radius: 999px; background: var(--sub); border: 1px solid var(--line); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width .25s; }
+
+    /* Modal & Toast */
+    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,.62); display: none; align-items: center; justify-content: center; padding: 10px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; padding: 14px; box-shadow: 0 20px 40px rgba(0,0,0,.3); }
+    .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 50; background: #0F172A; color: #FFF; padding: 10px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,.3); display: none; align-items: center; gap: 10px; max-width: 92vw; }
+    .toast.open { display: flex; }
+    @media (min-width: 640px) { .toast { bottom: 24px; } }
+
+    /* A4 Report Paper - Always Pure White */
+    .a4-wrap { background: #CBD5E1; padding: 10px; border-radius: 12px; overflow-x: auto; }
+    html.dark .a4-wrap { background: #1E293B; }
+    .a4-page { width: 210mm; min-height: 297mm; margin: 0 auto 10px; background: #FFFFFF !important; color: #111827 !important; padding: 10mm 11mm; box-shadow: 0 4px 16px rgba(0,0,0,.15); font-size: 10.5px; line-height: 1.4; page-break-after: always; }
+    .a4-page:last-child { page-break-after: auto; margin-bottom: 0; }
+    .a4-tbl { width: 100%; border-collapse: collapse; border: 1.3px solid #111827; table-layout: fixed; }
+    .a4-tbl th, .a4-tbl td { border: 0.7px solid #374151; padding: 4px 5px; vertical-align: middle; word-break: break-word; color: #111827; }
+    .a4-tbl th { background: #F1F5F9; font-weight: 700; text-align: center; }
+    .a4-pcell { padding: 0 !important; width: 50%; vertical-align: top !important; }
+    .a4-pbox { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #F8FAFC; display: flex; align-items: center; justify-content: center; }
+    .a4-pbox img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .a4-imp { background: #FFFBEB !important; font-weight: 700 !important; }
+    #print-root { display: none; }
+    @media print {
+      body > *:not(#print-root) { display: none !important; }
+      #print-root { display: block !important; background: #FFF !important; }
+      .a4-page { box-shadow: none !important; margin: 0 !important; width: 210mm !important; min-height: 297mm !important; }
+      @page { size: A4 portrait; margin: 0; }
+    }
+    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-top">
+      <div class="row" style="min-width:0;gap:5px">
+        <button type="button" class="hdr-btn" onclick="shiftWeek(-7)" title="이전 주 (Alt+←)">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="min-width:0">
+          <div id="hdr-week" style="font-size:13px;font-weight:800" class="trunc">2026.12.07 ~ 12.13</div>
+          <div style="font-size:10.5px;color:#CBD5E1;display:flex;align-items:center;gap:6px">
+            <span class="trunc">SEAWORLD 안전운항실</span>
+            <span id="hdr-stor" style="padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.14);font-size:9.5px">로컬</span>
+          </div>
+        </div>
+        <button type="button" class="hdr-btn" onclick="shiftWeek(7)" title="다음 주 (Alt+→)">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="row" style="gap:6px;flex-shrink:0">
+        <div id="seg-bar" class="seg-bar" title="10개 부두 진행률 (클릭하여 이동)"></div>
+        <span id="hdr-prog" style="font-size:12px;font-weight:800;color:#FCD34D;font-variant-numeric:tabular-nums">0/10</span>
+      </div>
+
+      <div class="row" style="gap:4px;flex-shrink:0">
+        <button type="button" class="hdr-btn" onclick="openBackupQuick()" title="JSON 백업·복원">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="hdr-btn" onclick="toggleDark()" title="주간/야간 다크 모드">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="hdr-rem" class="hdr-rem no-sb"></div>
+
+    <nav class="nav-top">
+      <button type="button" class="nav-btn" data-tab="inspect" onclick="setTab('inspect')"><span>1. 현장점검</span><span class="kbd">Alt+1</span></button>
+      <button type="button" class="nav-btn" data-tab="activity" onclick="setTab('activity')"><span>2. 활동보고</span><span class="kbd">Alt+2</span></button>
+      <button type="button" class="nav-btn" data-tab="weekly" onclick="setTab('weekly')"><span>3. 주간보고</span><span class="kbd">Alt+3</span></button>
+      <button type="button" class="nav-btn" data-tab="stats" onclick="setTab('stats')"><span>4. 사후·통계</span><span class="kbd">Alt+4</span></button>
+    </nav>
+  </header>
+
+  <main id="app-main" class="main"></main>
+
+  <!-- MOBILE BOTTOM 4-TAB BAR -->
+  <nav class="nav-bot">
+    <button type="button" class="mnav-btn" data-mtab="inspect" onclick="setTab('inspect')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+      <span>현장점검</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mtab="activity" onclick="setTab('activity')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>활동보고</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mtab="weekly" onclick="setTab('weekly')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>주간보고</span>
+    </button>
+    <button type="button" class="mnav-btn" data-mtab="stats" onclick="setTab('stats')">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>사후·통계</span>
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modal-bg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo" class="hidden" style="padding:4px 9px;border-radius:7px;background:#FBBF24;color:#0F172A;font-size:11px;font-weight:800">되돌리기</button>
+  </div>
+
+  <!-- PRINT ROOT -->
+  <div id="print-root"></div>
+
+<script>
+/* ==================== CONSTANTS & SVG ASSETS ==================== */
+const TODAY = '2026-12-12';
+const CNUM = ['①', '②', '③', '④'];
+const BERTHS = [
+  { id:'목_QJ2', vessel:'퀸제누비아2', port:'목포항', berth:'목포항 국내여객부두', company:'씨월드로지스' },
+  { id:'제_QJ2', vessel:'퀸제누비아2', port:'제주항', berth:'제주항 6부두', company:'대성해운' },
+  { id:'목_QJ',  vessel:'퀸제누비아',  port:'목포항', berth:'목포항 국제여객부두', company:'씨월드로지스' },
+  { id:'제_QJ',  vessel:'퀸제누비아',  port:'제주항', berth:'제주항 7부두', company:'대성해운' },
+  { id:'목_QM',  vessel:'퀸메리',      port:'목포항', berth:'목포항 삼학여객부두', company:'씨월드로지스' },
+  { id:'제_QM',  vessel:'퀸메리',      port:'제주항', berth:'제주항 4부두', company:'대성해운' },
+  { id:'목_SM',  vessel:'씨월드마린2', port:'목포항', berth:'목포항 삼학부두', company:'씨월드로지스' },
+  { id:'제_SM',  vessel:'씨월드마린2', port:'제주항', berth:'제주항 5부두', company:'대성종합물류' },
+  { id:'진_ST',  vessel:'산타모니카',  port:'진도항', berth:'진도항', company:'씨월드로지스' },
+  { id:'제_ST',  vessel:'산타모니카',  port:'제주항', berth:'제주항 2부두', company:'대성종합물류' }
+];
+const CHECK_ITEMS = [
+  { t:'① 작업전 TBM·안전수칙', d:'작업 전 TBM 실시, 위험요인 공유, 작업절차 준수 여부' },
+  { t:'② 보호구 착용', d:'안전모(턱끈), 안전화, 형광조끼, 구명조끼(안벽 작업 시) 착용' },
+  { t:'③ 차량·하역장비 유도 및 통제', d:'유도원 배치, 보행자·차량 동선 분리, 지게차·트랙터 속도 준수' },
+  { t:'④ 램프·고박·작업장 정리정돈', d:'램프 핀/안전펜스 체결, 라싱·고박 상태, 통로 적치물 제거' },
+  { t:'⑤ 전기·화재·위험물 관리', d:'소화기 비치, 분전반·케이블 피복 손상, 화기·위험물 관리' },
+  { t:'⑥ 비상대응·기타 유해위험요인', d:'구명환·비상통로 확보, 야간조명, 기상·미끄럼 등 기타 위험' }
+];
+const DEFAULT_PHRASES = [
+  { id:'p1', name:'보호구 미착용', issue:'차량 유도원 안전모 턱끈 미착용 및 형광조끼 미착용', guidance:'즉시 착용 지도 및 작업 전 TBM 보호구 점검 강화' },
+  { id:'p2', name:'램프 안전시설', issue:'램프 우측 안전펜스 고정핀 미체결 및 유격 발생', guidance:'즉시 핀 체결·교체 및 출항 전 2인 교차확인 지도' },
+  { id:'p3', name:'유도원 미배치', issue:'후진 화물차량 유도원 미배치 및 사각지대 접근', guidance:'전담 유도원 즉시 배치 및 신호수 위치 준수 지도' },
+  { id:'p4', name:'화물 고박 미흡', issue:'차량갑판 대형 화물차 라싱(고박) 턴버클 체결 불량', guidance:'출항 전 전수 재체결 완료 및 고박 기준 재교육' },
+  { id:'p5', name:'작업구간 미통제', issue:'여객 보행통로와 차량 동선 구획 라바콘 이탈', guidance:'라바콘 재설치 및 보행자 통제선 즉시 확보 조치' },
+  { id:'p6', name:'전기·화기 관리', issue:'부두 분전반 전면 자재 적치 및 소화기 접근 장애', guidance:'적치물 즉시 이격 및 분전반·소화기 주변 정리 완료' }
+];
+const DEFAULT_ACT_PRESETS = [
+  { id:'ap1', name:'안전협의회', category:'안전회의·협의체', host:'씨월드고속훼리 안전운항실', target:'도급·수급사 안전관리자 및 현장소장', place:'목포항 여객터미널 회의실', summary:'월간 도급·수급사 안전보건협의체 정기 회의 실시', detail:'1. 전월 부두 순회점검 주요 지적 및 반복사항 공유\n2. 동절기 기상악화·결빙 대비 현장 안전대책 협의\n3. 수급사 애로사항 청취 및 개선 일정 확정' },
+  { id:'ap2', name:'합동안전점검', category:'합동안전점검', host:'씨월드고속훼리·수급사 합동', target:'수급사 현장관리자 및 작업반장', place:'목포항 국내여객부두 일원', summary:'노사 및 수급사 합동 부두 하역·선적 안전점검 실시', detail:'1. 램프 안전시설 및 미끄럼 방지 상태 합동 확인\n2. 차량 유도·보행자 동선 분리 이행 여부 점검\n3. 현장에서 발견된 경미 사항 즉시 시정 조치' },
+  { id:'ap3', name:'승선 지도감독', category:'승선 지도감독', host:'씨월드고속훼리 안전운항실', target:'선적·고박 하역 작업자', place:'퀸제누비아2 차량갑판', summary:'출항 전 화물차 고박(라싱) 및 작업자 안전수칙 지도감독', detail:'- 대형 화물차 턴버클·라싱바 체결 상태 확인\n- 작업자 보호구(안전모 턱끈·안전화) 착용 지도' },
+  { id:'ap4', name:'수급사 간담회', category:'안전회의·협의체', host:'씨월드고속훼리', target:'씨월드로지스·대성해운 현장소장', place:'제주항 현장사무실', summary:'수급사 현장 안전관리 애로사항 청취 및 소통 간담회', detail:'- 현장 위험요인 발굴 및 개선 지원사항 논의\n- 반복지적 예방을 위한 TBM 운영 방안 협의' },
+  { id:'ap5', name:'안전보건교육', category:'안전보건교육', host:'씨월드고속훼리 안전운항실', target:'신규 및 기존 부두 하역 작업자', place:'목포항 안전교육장', summary:'Ro-Ro 카페리 부두 하역작업 위험요인 및 비상대응 교육', detail:'- 차량 협착·추락·해상 추락 예방 수칙 교육\n- 심폐소생술 및 비상구명장비 사용법 실습' }
+];
+const DEFAULT_SCORE_RULES = { defect: -2, high: -3, repeat: -5, resolved: 1 };
+
+const SEAWORLD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 42" style="height:26px;width:auto;display:block">
+  <path d="M4 8 Q18 2 32 8 Q46 14 56 8 L52 34 Q40 40 28 34 Q14 28 2 34 Z" fill="#1f246c"/>
+  <path d="M22 14 C16 14 14 19 20 21 L29 23 C35 25 33 31 24 31 C18 31 15 29 14 27" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+  <text x="64" y="25" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#1f246c" letter-spacing="1.2">SEAWORLD</text>
+  <text x="65" y="36" font-family="sans-serif" font-weight="700" font-size="7.5" fill="#475569">EXPRESS FERRY · LOGIS</text>
+</svg>`;
+
+function mkSampleSvg(bg, acc, title, stamp, kind) {
+  const art = {
+    ramp: `<rect x="70" y="250" width="660" height="230" fill="${acc}" opacity=".18"/><line x1="110" y1="470" x2="690" y2="270" stroke="${acc}" stroke-width="22"/><circle cx="560" cy="315" r="52" fill="none" stroke="#DC2626" stroke-width="12"/>`,
+    lashing: `<rect x="130" y="180" width="540" height="270" rx="24" fill="${acc}" opacity=".18"/><path d="M180 430 L320 220 M480 430 L620 220" stroke="${acc}" stroke-width="20" stroke-linecap="round"/><circle cx="320" cy="220" r="44" fill="none" stroke="#F59E0B" stroke-width="12"/>`,
+    helmet: `<circle cx="400" cy="300" r="102" fill="${acc}" opacity=".2"/><path d="M298 320 A102 102 0 0 1 502 320 Z" fill="${acc}"/><rect x="278" y="320" width="244" height="26" rx="13" fill="#0F294A"/>`,
+    cone: `<polygon points="400,165 290,460 510,460" fill="${acc}"/><rect x="334" y="285" width="132" height="34" fill="#FFF"/><rect x="310" y="365" width="180" height="34" fill="#FFF"/>`,
+    meeting: `<rect x="130" y="270" width="540" height="175" rx="20" fill="${acc}" opacity=".2"/><circle cx="240" cy="215" r="34" fill="${acc}"/><circle cx="400" cy="205" r="34" fill="${acc}"/><circle cx="560" cy="215" r="34" fill="${acc}"/>`,
+    fixed: `<circle cx="400" cy="295" r="115" fill="${acc}" opacity=".2"/><path d="M335 295 L382 342 L475 245" fill="none" stroke="${acc}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+    <rect width="800" height="600" fill="${bg}"/>
+    ${art[kind] || art.ramp}
+    <rect x="0" y="492" width="800" height="108" fill="rgba(15,23,42,.82)"/>
+    <text x="30" y="540" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="30">${title}</text>
+    <text x="30" y="578" fill="#FCD34D" font-family="sans-serif" font-weight="700" font-size="22">${stamp}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const SAMPLE_PHOTOS = [
+  mkSampleSvg('#FEF2F2', '#DC2626', '램프 안전펜스 고정핀 헐거움', '2026-12-01 08:20 · 목포항 국내여객부두', 'ramp'),
+  mkSampleSvg('#EFF6FF', '#2563EB', '차량갑판 화물차 라싱바 적치', '2026-12-08 08:40 · 목포항 국내여객부두', 'lashing'),
+  mkSampleSvg('#FFFBEB', '#D97706', '차량 유도원 안전모 턱끈 미착용', '2026-12-03 13:15 · 제주항 6부두', 'helmet'),
+  mkSampleSvg('#FEF2F2', '#EA580C', '보행자 통로 라바콘 구획 이탈', '2026-12-03 13:30 · 제주항 6부두', 'cone'),
+  mkSampleSvg('#F5F3FF', '#7C3AED', '12월 노사 합동안전점검 회의', '2026-12-09 14:00 · 목포항 회의실', 'meeting'),
+  mkSampleSvg('#ECFDF5', '#059669', '램프 안전펜스 고정핀 교체 완료', '2026-12-08 08:30 · 목포항 국내여객부두', 'fixed')
+];
+
+/* ==================== 3-TIER STORAGE (IDB 600ms -> LS -> MEM) ==================== */
+const MEM = {};
+const Store = {
+  mode: 'memory', db: null,
+  loadSync(k) {
+    try {
+      const v = window.localStorage.getItem('sw_roro_pro_' + k);
+      if (v != null) { this.mode = 'localStorage'; return JSON.parse(v); }
+    } catch (e) {}
+    return MEM[k] !== undefined ? JSON.parse(JSON.stringify(MEM[k])) : null;
+  },
+  save(k, val) {
+    const copy = JSON.parse(JSON.stringify(val));
+    MEM[k] = copy;
+    try {
+      window.localStorage.setItem('sw_roro_pro_' + k, JSON.stringify(copy));
+      if (this.mode === 'memory') this.mode = 'localStorage';
+    } catch (e) {}
+    if (this.db) {
+      try { const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(copy, k); } catch (e) {}
+    }
+  },
+  async initIDB() {
+    if (!('indexedDB' in window)) return;
+    try {
+      this.db = await Promise.race([
+        new Promise((res, rej) => {
+          const req = window.indexedDB.open('RoRoSafetyDB', 1);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv'); };
+          req.onsuccess = () => res(req.result);
+          req.onerror = () => rej(req.error);
+        }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 600))
+      ]);
+      this.mode = 'IndexedDB';
+      const el = document.getElementById('hdr-stor');
+      if (el) el.textContent = 'IndexedDB';
+    } catch (e) { this.db = null; }
+  }
+};
+
+/* ==================== PURE JS JPEG EXIF PARSER ==================== */
+function parseExifDateTime(buf) {
+  try {
+    const v = new DataView(buf);
+    if (v.byteLength < 12 || v.getUint16(0, false) !== 0xFFD8) return null;
+    let off = 2;
+    while (off + 4 < v.byteLength) {
+      const marker = v.getUint16(off, false); off += 2;
+      if (marker === 0xFFE1) {
+        const len = v.getUint16(off, false);
+        if (off + 8 <= v.byteLength && v.getUint32(off + 2, false) === 0x45786966 && v.getUint16(off + 6, false) === 0x0000) {
+          const tiff = off + 8, le = v.getUint16(tiff, false) === 0x4949;
+          if (!le && v.getUint16(tiff, false) !== 0x4D4D) return null;
+          const firstIfd = v.getUint32(tiff + 4, le);
+          const readAscii = (pos, cnt) => {
+            if (pos < 0 || pos + cnt > v.byteLength) return '';
+            let s = ''; for (let i = 0; i < cnt; i++) { const c = v.getUint8(pos + i); if (c === 0) break; s += String.fromCharCode(c); }
+            return s.trim();
+          };
+          const scanIfd = (ifdOff) => {
+            const out = {}, base = tiff + ifdOff;
+            if (base + 2 > v.byteLength) return out;
+            const n = v.getUint16(base, le);
+            for (let i = 0; i < n; i++) {
+              const eOff = base + 2 + i * 12;
+              if (eOff + 12 > v.byteLength) break;
+              const tag = v.getUint16(eOff, le), cnt = v.getUint32(eOff + 4, le);
+              if (tag === 0x8769) out.exifPtr = v.getUint32(eOff + 8, le);
+              else if (tag === 0x9003 || tag === 0x9004 || tag === 0x0132) {
+                const valOff = cnt > 4 ? tiff + v.getUint32(eOff + 8, le) : eOff + 8;
+                out[tag] = readAscii(valOff, cnt);
+              }
+            }
+            return out;
+          };
+          const ifd0 = scanIfd(firstIfd), exif = ifd0.exifPtr ? scanIfd(ifd0.exifPtr) : {};
+          const raw = exif[0x9003] || exif[0x9004] || ifd0[0x0132] || '';
+          const m = raw.match(/^(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2})/);
+          if (m) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}`, raw: `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`, source: 'EXIF' };
+        }
+        off += len;
+      } else if ((marker & 0xFF00) !== 0xFF00 || marker === 0xFFDA || marker === 0xFFD9) break;
+      else off += v.getUint16(off, false);
+    }
+  } catch (e) {}
+  return null;
+}
+function extractPhotoMeta(file) {
+  return new Promise(res => {
+    const fb = () => {
+      const d = new Date(file.lastModified || Date.now()), p = n => String(n).padStart(2, '0');
+      const date = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`, time = `${p(d.getHours())}:${p(d.getMinutes())}`;
+      res({ date, time, raw: `${date} ${time}`, source: 'FILE' });
+    };
+    try {
+      const fr = new FileReader();
+      fr.onload = () => res(parseExifDateTime(fr.result) || fb());
+      fr.onerror = fb;
+      fr.readAsArrayBuffer(file.slice(0, 131072));
+    } catch (e) { fb(); }
+  });
+}
+
+/* ==================== UTILS ==================== */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function addDays(iso, d) {
+  const dt = new Date(iso + 'T00:00:00'); dt.setDate(dt.getDate() + d);
+  return `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
+}
+function getMon(iso) {
+  const dt = new Date(iso + 'T00:00:00'), day = dt.getDay();
+  return addDays(iso, day === 0 ? -6 : 1 - day);
+}
+function weekRangeLbl(mon) { return `${mon.replace(/-/g,'.')} ~ ${addDays(mon,6).slice(5).replace('-','.')}`; }
+function weekCode(mon) {
+  const dt = new Date(mon + 'T00:00:00'), y = dt.getFullYear(), st = new Date(y, 0, 1);
+  return `${y}-W${pad2(Math.ceil((((dt - st)/86400000) + st.getDay() + 1)/7))}`;
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function emptyF() {
+  return {
+    id: 'f_' + Math.random().toString(36).slice(2, 8),
+    photo: '', capturedAt: '', capturedDate: '', capturedTime: '', capturedSource: '',
+    issue: '', guidance: '', risk: '중', owner: '', important: false, saved: false,
+    resolvedWeek: null, resolvedDate: null, resolvedPhoto: '', resolvedPhotoAt: '', followUps: {}
+  };
+}
+function scrollTopAll() { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+function toast(msg, undoFn) {
+  const t = document.getElementById('toast'), m = document.getElementById('toast-msg'), u = document.getElementById('toast-undo');
+  m.textContent = msg;
+  if (typeof undoFn === 'function') { u.classList.remove('hidden'); u.onclick = () => { undoFn(); t.classList.remove('hidden'); t.classList.remove('open'); }; }
+  else { u.classList.add('hidden'); u.onclick = null; }
+  t.classList.add('open'); clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('open'), undoFn ? 4500 : 2800);
+}
+function copyText(txt, okMsg) {
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(okMsg || '클립보드에 복사되었습니다.'); } catch (e) { toast('복사 실패'); }
+  document.body.removeChild(ta);
+}
+async function copyBlobToClipboard(blob, fallbackFn) {
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toast('이미지가 클립보드에 복사되었습니다. 카톡방에 바로 붙여넣기 하세요!');
+      return true;
+    }
+  } catch (e) {}
+  toast('미리보기 보안 제한 시 이미지를 길게 눌러(우클릭) 복사/저장하세요');
+  if (typeof fallbackFn === 'function') fallbackFn();
+  return false;
+}
+function downloadBlob(blob, filename) {
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast(`${filename} 저장 요청됨 (미리보기 차단 시 이미지 길게 눌러 저장)`);
+  } catch (e) { toast('미리보기 보안 제한 시 이미지를 길게 눌러(우클릭) 저장하세요'); }
+}
+
+/* ==================== STATE & 4-WEEK SEED ==================== */
+const S = {
+  tab: 'inspect', sub: 'list', week: '2026-12-07',
+  grp: 'vessel', remFirst: false, calOpen: true, selCalDate: null,
+  pastOpen: false, editRec: null, slot: 0, s1Focus: 0, s1OpenDesc: {},
+  editActId: null, actPhotos: [{d:'',c:''},{d:'',c:''},{d:'',c:''},{d:'',c:''}],
+  wkFmt: 'table',
+  statSub: 'history', statF: 'ALL', statBerth: 'ALL', statComp: 'ALL', agendaScope: '4w',
+  inspections: [], activities: [], weeklyMeta: {},
+  phrases: JSON.parse(JSON.stringify(DEFAULT_PHRASES)),
+  actPresets: JSON.parse(JSON.stringify(DEFAULT_ACT_PRESETS)),
+  scoreRules: { ...DEFAULT_SCORE_RULES }
+};
+
+function buildSeed() {
+  const ins = [];
+  const mkRec = (w, bIdx, date, time, status, checks, findings) => {
+    const b = BERTHS[bIdx], fs = [emptyF(), emptyF(), emptyF(), emptyF()];
+    (findings || []).forEach((f, i) => { fs[i] = Object.assign(emptyF(), f, { saved: true }); });
+    return {
+      id: `i_${w}_${b.id}`, weekStart: w, berthId: b.id, vessel: b.vessel, berth: b.berth, company: b.company,
+      date, time, timeManual: true, workType: '출항 선적', inspector: '오성민', status, skipReason: '',
+      checks: checks || ['양호','양호','양호','양호','양호','양호'], findings: fs
+    };
+  };
+  // Week -3 (10/10)
+  BERTHS.forEach((_, i) => {
+    const fs = i === 7 ? [{ id:'f_w3_1', photo:SAMPLE_PHOTOS[1], issue:'삼학·제주5부두 지게차 후진 경광등 불량', guidance:'즉시 정비 후 투입 지도', risk:'중', owner:'대성종합물류', important:false, resolvedWeek:'2026-11-23', resolvedDate:'2026-11-25', followUps:{'2026-11-23':{type:'resolved',date:'2026-11-25'}} }] : [];
+    ins.push(mkRec('2026-11-16', i, addDays('2026-11-16', i % 5), '08:30', 'done', null, fs));
+  });
+  // Week -2 (9/10)
+  for (let i = 0; i < 9; i++) {
+    const fs = i === 3 ? [{ id:'f_w2_1', photo:SAMPLE_PHOTOS[2], issue:'제주항 7부두 야간 하역 유도원 경광봉 미지참', guidance:'경광봉 즉시 지급 및 야간 신호수 교육', risk:'중', owner:'대성해운', important:false, followUps:{'2026-11-30':{type:'repeat',date:'2026-12-02'}} }] : [];
+    ins.push(mkRec('2026-11-23', i, addDays('2026-11-23', i % 5), '09:00', 'done', null, fs));
+  }
+  // Week -1 (8/10)
+  ins.push(mkRec('2026-11-30', 0, '2026-12-01', '08:20', 'done', ['양호','양호','양호','미흡','양호','양호'], [
+    { id:'f_past_m1', photo:SAMPLE_PHOTOS[0], issue:'램프 우측 안전펜스 고정핀 헐거움', guidance:'즉시 핀 교체 및 체결 상태 확인 지도', risk:'상', owner:'씨월드로지스', important:true, resolvedWeek:'2026-12-07', resolvedDate:'2026-12-08', resolvedPhoto:SAMPLE_PHOTOS[5], resolvedPhotoAt:'2026-12-08 08:30', followUps:{ '2026-12-07':{ type:'resolved', date:'2026-12-08' } } }
+  ]));
+  ins.push(mkRec('2026-11-30', 1, '2026-12-03', '13:15', 'done', ['양호','미흡','미흡','양호','양호','양호'], [
+    { id:'f_past_j1', photo:SAMPLE_PHOTOS[2], issue:'차량 유도원 안전모 턱끈 미착용', guidance:'즉시 착용 지도 및 작업 전 TBM 강조', risk:'중', owner:'대성해운', important:false },
+    { id:'f_past_j2', photo:SAMPLE_PHOTOS[3], issue:'보행자 통로 라바콘 구획 이탈', guidance:'보행 동선 재구획 및 유도원 배치 강화', risk:'상', owner:'대성해운', important:true }
+  ]));
+  for (let i = 2; i < 8; i++) ins.push(mkRec('2026-11-30', i, addDays('2026-11-30', i % 5), '10:00', 'done'));
+  // Current Week (2/10)
+  ins.push(mkRec('2026-12-07', 0, '2026-12-08', '08:25', 'done', ['양호','양호','양호','미흡','양호','양호'], [
+    { id:'f_cur_1', photo:SAMPLE_PHOTOS[0], capturedAt:'2026-12-08 08:25', capturedDate:'2026-12-08', capturedTime:'08:25', capturedSource:'EXIF', issue:'램프 진입부 안전펜스 체결부 점검 필요', guidance:'출항 전 2인 교차확인 및 핀 예비품 비치 지도', risk:'상', owner:'씨월드로지스', important:true },
+    { id:'f_cur_2', photo:SAMPLE_PHOTOS[1], capturedAt:'2026-12-08 08:40', capturedDate:'2026-12-08', capturedTime:'08:40', capturedSource:'EXIF', issue:'차량갑판 화물차 라싱바 임시 적치', guidance:'지정 보관함 즉시 정리 및 통로 확보 완료', risk:'중', owner:'씨월드로지스', important:false }
+  ]));
+  ins.push(mkRec('2026-12-07', 2, '2026-12-09', '09:10', 'done', ['양호','양호','양호','양호','양호','양호'], []));
+
+  const acts = [
+    { id:'a_1', weekStart:'2026-12-07', date:'2026-12-09', datetime:'2026-12-09 14:00', category:'합동안전점검', host:'씨월드고속훼리 안전운항실', place:'목포항 국내여객부두 및 회의실', target:'씨월드로지스 현장관리자', count:'8명', summary:'동절기 램프 결빙 대비 및 차량 유도 동선 합동 점검 실시', detail:'1. 램프 미끄럼 방지 패드 상태 확인\n2. 야간 하역 조명 조도 점검\n3. 수급사 애로사항 청취 및 즉시 개선 협의', evidence:'합동점검표 및 참석자 서명부 안전운항실 보관', photos:[{d:SAMPLE_PHOTOS[4],c:'합동안전점검 사전 회의'},{d:SAMPLE_PHOTOS[0],c:'램프 안전펜스 현장 확인'},{d:'',c:''},{d:'',c:''}] },
+    { id:'a_2', weekStart:'2026-12-07', date:'2026-12-10', datetime:'2026-12-10 09:30', category:'승선 지도감독', host:'씨월드고속훼리', place:'퀸제누비아2 차량갑판', target:'선적 하역 작업자', count:'12명', summary:'출항 전 화물차 고박(라싱) 및 보행자 분리 상태 지도감독', detail:'- 대형 화물차 턴버클 체결 상태 전수 확인\n- 작업자 보호구(안전모 턱끈·형광조끼) 착용 양호', evidence:'승선 지도감독 일지 전자파일 보관', photos:[{d:SAMPLE_PHOTOS[5],c:'퀸제누비아2 차량갑판 지도감독'},{d:SAMPLE_PHOTOS[1],c:'고박 상태 확인'},{d:'',c:''},{d:'',c:''}] },
+    { id:'a_3', weekStart:'2026-11-30', date:'2026-12-04', datetime:'2026-12-04 15:00', category:'안전회의·협의체', host:'씨월드고속훼리 안전운항실', place:'목포항 회의실', target:'전 수급사 안전관리자', count:'10명', summary:'12월 정기 도급·수급사 안전보건협의체 회의 개최', detail:'- 11월 부두 순회점검 결과 및 반복지적 공유\n- 동절기 강풍·한파 대비 작업중지 기준 재안내', evidence:'회의록 및 서명부 보관', photos:[{d:SAMPLE_PHOTOS[4],c:'정기 안전보건협의체 회의'},{d:'',c:''},{d:'',c:''},{d:'',c:''}] }
+  ];
+  return { inspections: ins, activities: acts, weeklyMeta: { '2026-12-07': { nextFocus: '동절기 강풍·결빙 대비 램프 미끄럼 방지 및 제주항 6부두 반복지적 집중 점검' } } };
+}
+function saveAll() {
+  Store.save('inspections', S.inspections); Store.save('activities', S.activities);
+  Store.save('weeklyMeta', S.weeklyMeta); Store.save('phrases', S.phrases);
+  Store.save('actPresets', S.actPresets); Store.save('scoreRules', S.scoreRules);
+}
+
+/* ==================== CANVAS HELPERS & KAKAO / BEFORE-AFTER / REPORT CARDS ==================== */
+function loadImgSafe(src) {
+  return new Promise(res => {
+    if (!src) return res(null);
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => res(img); img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+function wrapTxt(ctx, text, maxW) {
+  const lines = [];
+  String(text || '').split('\n').forEach(p => {
+    let cur = '';
+    for (const ch of p) { if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch; } else cur += ch; }
+    if (cur) lines.push(cur);
+  });
+  return lines.length ? lines : ['-'];
+}
+function rRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function drawCover(ctx, img, x, y, w, h, rad) {
+  ctx.save(); rRect(ctx, x, y, w, h, rad || 14); ctx.clip();
+  const ir = img.width / img.height, tr = w / h;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (ir > tr) { sw = img.height * tr; sx = (img.width - sw) / 2; }
+  else { sh = img.width / tr; sy = (img.height - sh) / 2; }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+
+async function renderKakaoCardCanvas(rec, items) {
+  const W = 1080, PAD = 44, CW = W - PAD * 2, FONT = 'sans-serif';
+  const dummy = document.createElement('canvas').getContext('2d');
+  const hdrH = 210, footH = 70;
+  let bodyH = 0; const layouts = [];
+  if (!items.length) { bodyH = 380; }
+  else {
+    for (const { f, idx } of items) {
+      const img = await loadImgSafe(f.photo);
+      const photoH = img ? Math.round((CW - 48) * 3 / 4) : 0;
+      dummy.font = `800 30px ${FONT}`; const issL = wrapTxt(dummy, '[문제점] ' + (f.issue || '-'), CW - 48);
+      dummy.font = `500 28px ${FONT}`; const guiL = wrapTxt(dummy, '[개선지도] ' + (f.guidance || '-'), CW - 48);
+      const cardH = 84 + (photoH ? photoH + 26 : 0) + issL.length * 42 + 14 + guiL.length * 40 + 40;
+      layouts.push({ f, idx, img, photoH, issL, guiL, cardH });
+      bodyH += cardH + 26;
+    }
+  }
+  const H = hdrH + 34 + bodyH + footH;
+  const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#F1F5F9'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0F294A'; ctx.fillRect(0, 0, W, hdrH);
+  ctx.fillStyle = '#93C5FD'; ctx.font = `700 22px ${FONT}`; ctx.fillText('SEAWORLD 안전운항실 현장 순회점검', PAD, 54);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `800 42px ${FONT}`; ctx.fillText(`${rec.vessel} · ${rec.berth}`, PAD, 114);
+  ctx.fillStyle = '#CBD5E1'; ctx.font = `600 24px ${FONT}`; ctx.fillText(`${rec.company}  |  ${rec.date} ${rec.time || ''}  |  ${rec.workType || ''}`, PAD, 164);
+
+  const impCnt = items.filter(x => x.f.important).length;
+  const bTxt = items.length ? `지적 ${items.length}건${impCnt ? ` · ★중요 ${impCnt}` : ''}` : '전체 양호';
+  ctx.font = `800 23px ${FONT}`; const bw = ctx.measureText(bTxt).width + 34;
+  rRect(ctx, W - PAD - bw, 30, bw, 44, 22); ctx.fillStyle = items.length ? '#F59E0B' : '#10B981'; ctx.fill();
+  ctx.fillStyle = '#0F172A'; ctx.fillText(bTxt, W - PAD - bw + 17, 60);
+
+  let y = hdrH + 30;
+  if (!items.length) {
+    rRect(ctx, PAD, y, CW, 350, 22); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#10B981'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#059669'; ctx.font = `800 36px ${FONT}`; ctx.fillText('✓ 전 항목 양호 점검 완료', PAD + 34, y + 68);
+    ctx.fillStyle = '#334155'; ctx.font = `600 24px ${FONT}`;
+    CHECK_ITEMS.forEach((it, i) => ctx.fillText(`${it.t} : ${rec.checks[i] || '양호'}`, PAD + 34 + (i%2)*465, y + 138 + Math.floor(i/2)*66));
+  } else {
+    for (const L of layouts) {
+      const { f, idx, img, photoH, issL, guiL, cardH } = L;
+      rRect(ctx, PAD, y, CW, cardH, 22); ctx.fillStyle = f.important ? '#FFFBEB' : '#FFFFFF'; ctx.fill();
+      ctx.strokeStyle = f.important ? '#F59E0B' : '#CBD5E1'; ctx.lineWidth = f.important ? 4 : 2; ctx.stroke();
+      let bx = PAD + 24;
+      ctx.fillStyle = '#0F294A'; ctx.font = `800 30px ${FONT}`; ctx.fillText(CNUM[idx], bx, y + 52); bx += 44;
+      if (f.important) {
+        rRect(ctx, bx, y + 22, 118, 38, 12); ctx.fillStyle = '#FCD34D'; ctx.fill();
+        ctx.fillStyle = '#78350F'; ctx.font = `800 21px ${FONT}`; ctx.fillText('★ 중요', bx + 18, y + 49); bx += 130;
+      }
+      const rkC = f.risk === '상' ? ['#FEE2E2','#B91C1C'] : f.risk === '중' ? ['#FEF3C7','#92400E'] : ['#DCFCE7','#166534'];
+      rRect(ctx, bx, y + 22, 114, 38, 12); ctx.fillStyle = rkC[0]; ctx.fill();
+      ctx.fillStyle = rkC[1]; ctx.font = `800 21px ${FONT}`; ctx.fillText(`위험 ${f.risk}`, bx + 18, y + 49); bx += 126;
+      ctx.fillStyle = '#475569'; ctx.font = `700 21px ${FONT}`; ctx.fillText(`담당: ${f.owner || rec.company}`, bx, y + 49);
+
+      let cy = y + 82;
+      if (img && photoH) { drawCover(ctx, img, PAD + 24, cy, CW - 48, photoH, 14); cy += photoH + 34; }
+      ctx.fillStyle = '#0F172A'; ctx.font = `800 29px ${FONT}`; issL.forEach(ln => { ctx.fillText(ln, PAD + 24, cy); cy += 42; });
+      cy += 10;
+      ctx.fillStyle = '#334155'; ctx.font = `500 27px ${FONT}`; guiL.forEach(ln => { ctx.fillText(ln, PAD + 24, cy); cy += 40; });
+      y += cardH + 26;
+    }
+  }
+  ctx.fillStyle = '#E2E8F0'; ctx.fillRect(0, H - footH, W, footH);
+  ctx.fillStyle = '#475569'; ctx.font = `700 21px ${FONT}`; ctx.fillText('씨월드고속훼리 · 씨월드로지스 안전운항실', PAD, H - 26);
+  const blob = await new Promise(res => cvs.toBlob(res, 'image/png'));
+  return { dataUrl: cvs.toDataURL('image/png'), blob };
+}
+
+/* 1-Touch Kakao Card + Options Modal */
+let KC = { rec: null, sel: [], mode: 'bundle', cards: [], busy: false };
+
+async function quickShareKakaoCard(recOrId) {
+  if (S.sub === 'step2' && S.editRec) syncS2();
+  const rec = typeof recOrId === 'string' ? S.inspections.find(x => x.id === recOrId) : (recOrId || S.editRec);
+  if (!rec) return toast('점검 기록을 찾을 수 없습니다.');
+  toast('카톡 카드(1장 묶음) 생성 중...');
+  const items = [];
+  (rec.findings || []).forEach((f, idx) => { if ((f.issue && f.issue.trim()) || f.photo) items.push({ f, idx }); });
+  const card = await renderKakaoCardCanvas(rec, items);
+  const file = new File([card.blob], `씨월드_${rec.berthId}_${rec.date}_요약.png`, { type: 'image/png' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: `${rec.vessel} · ${rec.berth} 안전점검` });
+      toast('공유 창이 열렸습니다.'); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': card.blob })]);
+      toast('카톡 카드 이미지가 클립보드에 복사되었습니다!'); return;
+    }
+  } catch (e) {}
+  // Sandbox fallback: open modal immediately with preview ready
+  openKakaoCardModal(rec);
+  toast('미리보기 보안 제한 시 이미지를 길게 눌러(우클릭) 복사/저장하세요');
+}
+
+function openKakaoCardModal(recOrId) {
+  if (S.sub === 'step2' && S.editRec) syncS2();
+  const rec = typeof recOrId === 'string' ? S.inspections.find(x => x.id === recOrId) : (recOrId || S.editRec);
+  if (!rec) return toast('점검 기록을 찾을 수 없습니다.');
+  const sel = [];
+  (rec.findings || []).forEach((f, i) => { if ((f.issue && f.issue.trim()) || f.photo) sel.push(i); });
+  KC = { rec: JSON.parse(JSON.stringify(rec)), sel, mode: 'bundle', cards: [], busy: false };
+  renderKakaoModalShell();
+  generateKakaoPreviews();
+}
+function renderKakaoModalShell() {
+  const r = KC.rec, valid = [];
+  (r.findings || []).forEach((f, i) => { if ((f.issue && f.issue.trim()) || f.photo) valid.push({ f, i }); });
+  const listHtml = valid.length ? valid.map(({ f, i }) => {
+    const chk = KC.sel.includes(i);
+    return `<label class="row sub-box" style="padding:8px;cursor:pointer;${chk ? 'border-color:#0F294A;background:var(--ind-bg)' : ''}">
+      <input type="checkbox" ${chk ? 'checked' : ''} onchange="kcToggle(${i})" style="width:16px;height:16px"/>
+      <div style="width:48px;height:36px;border-radius:6px;overflow:hidden;background:#0F172A;flex-shrink:0">${f.photo ? `<img src="${f.photo}" style="width:100%;height:100%;object-fit:cover"/>` : ''}</div>
+      <div style="flex:1;min-width:0">
+        <div class="row" style="gap:4px"><b>${CNUM[i]}</b>${f.important ? '<span class="badge b-amb">★중요</span>' : ''}<span class="badge ${f.risk==='상'?'b-red':f.risk==='중'?'b-amb':'b-grn'}">위험 ${f.risk}</span></div>
+        <div class="trunc" style="font-size:12px;color:var(--txt-s)">${esc(f.issue || '(사진만 첨부됨)')}</div>
+      </div>
+    </label>`;
+  }).join('') : `<div class="sub-box" style="text-align:center;font-size:12px;color:var(--txt-m)">등록된 지적이 없어 <b>전체 양호 점검 완료 카드</b> 1장이 생성됩니다.</div>`;
+
+  showModal(`<div class="col">
+    <div class="row-b">
+      <div><div style="font-size:14px;font-weight:800">카톡 카드 옵션 · 이미지 복사 (1080px PNG)</div><div style="font-size:11.5px;color:var(--txt-m)">${esc(r.vessel)} · ${esc(r.berth)} (${esc(r.date)})</div></div>
+      <button type="button" class="btn btn-sm btn-sub" onclick="closeModal()">닫기</button>
+    </div>
+    ${valid.length ? `<div class="col" style="gap:6px">
+      <div class="row-b">
+        <div class="row" style="gap:6px">
+          <button type="button" class="btn btn-sm" onclick="kcSelAll()">전체 선택</button>
+          <button type="button" class="btn btn-sm btn-amb" onclick="kcSelImp()">★중요만</button>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:var(--navy)">${KC.sel.length}건 선택됨</span>
+      </div>
+      <div class="col" style="gap:6px;max-height:170px;overflow-y:auto">${listHtml}</div>
+    </div>` : listHtml}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sub);padding:4px;border-radius:10px;border:1px solid var(--line)">
+      <button type="button" class="btn btn-sm ${KC.mode==='bundle'?'btn-navy':'btn-sub'}" style="border:none" onclick="kcMode('bundle')">1장 묶음 (기본)</button>
+      <button type="button" class="btn btn-sm ${KC.mode==='split'?'btn-navy':'btn-sub'}" style="border:none" onclick="kcMode('split')">건별 분리 (${Math.max(1, KC.sel.length)}장)</button>
+    </div>
+    <div id="kc-prev" class="sub-box" style="min-height:160px;display:flex;align-items:center;justify-content:center"><span style="font-size:12px;color:var(--txt-m)">고해상도 PNG 생성 중...</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+      <button type="button" class="btn btn-navy" onclick="kcCopyMain()">이미지 복사</button>
+      <button type="button" class="btn btn-grn" onclick="kcShareAll()">공유</button>
+      <button type="button" class="btn" onclick="kcSaveAll()">PNG 저장</button>
+      <button type="button" class="btn btn-sub" onclick="copyKakaoIndiv(KC.rec.id)">텍스트 복사</button>
+    </div>
+  </div>`);
+}
+function kcToggle(i) { const p = KC.sel.indexOf(i); if (p >= 0) KC.sel.splice(p, 1); else KC.sel.push(i); KC.sel.sort((a,b)=>a-b); renderKakaoModalShell(); generateKakaoPreviews(); }
+function kcSelAll() { KC.sel = []; (KC.rec.findings||[]).forEach((f,i)=>{ if((f.issue&&f.issue.trim())||f.photo) KC.sel.push(i); }); renderKakaoModalShell(); generateKakaoPreviews(); }
+function kcSelImp() { KC.sel = []; (KC.rec.findings||[]).forEach((f,i)=>{ if(((f.issue&&f.issue.trim())||f.photo)&&f.important) KC.sel.push(i); }); if(!KC.sel.length) toast('★중요 표시된 항목이 없습니다.'); renderKakaoModalShell(); generateKakaoPreviews(); }
+function kcMode(m) { KC.mode = m; renderKakaoModalShell(); generateKakaoPreviews(); }
+async function generateKakaoPreviews() {
+  KC.busy = true;
+  const r = KC.rec, items = KC.sel.map(idx => ({ f: r.findings[idx], idx })).filter(x => x.f);
+  const res = [];
+  if (!items.length || KC.mode === 'bundle') res.push(await renderKakaoCardCanvas(r, items));
+  else for (const it of items) res.push(await renderKakaoCardCanvas(r, [it]));
+  KC.cards = res; KC.busy = false;
+  const area = document.getElementById('kc-prev'); if (!area) return;
+  if (res.length === 1) {
+    area.innerHTML = `<img src="${res[0].dataUrl}" style="width:100%;max-height:38vh;object-fit:contain;border-radius:8px"/>`;
+  } else {
+    area.innerHTML = `<div style="display:flex;gap:10px;overflow-x:auto;width:100%;padding-bottom:4px">${res.map((c,i)=>`<div class="col" style="width:210px;flex-shrink:0;gap:5px">
+      <div style="font-size:11px;font-weight:800;text-align:center;color:var(--txt-m)">카드 ${i+1}</div>
+      <img src="${c.dataUrl}" style="width:100%;border-radius:8px;border:1px solid var(--line)"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <button type="button" class="btn btn-sm btn-navy" onclick="kcCopyOne(${i})">이미지 복사</button>
+        <button type="button" class="btn btn-sm" onclick="kcSaveOne(${i})">저장</button>
+      </div>
+    </div>`).join('')}</div>`;
+  }
+}
+function kcCopyMain() { if (KC.busy || !KC.cards.length) return; copyBlobToClipboard(KC.cards[0].blob); }
+function kcCopyOne(i) { if (KC.cards[i]) copyBlobToClipboard(KC.cards[i].blob); }
+function kcSaveOne(i) { if (KC.cards[i]) downloadBlob(KC.cards[i].blob, `씨월드_${KC.rec.berthId}_${KC.rec.date}_${i+1}.png`); }
+function kcSaveAll() {
+  if (KC.busy || !KC.cards.length) return;
+  KC.cards.forEach((c, i) => setTimeout(() => downloadBlob(c.blob, `씨월드_${KC.rec.berthId}_${KC.rec.date}_${KC.cards.length>1?(i+1):'요약'}.png`), i * 220));
+}
+async function kcShareAll() {
+  if (KC.busy || !KC.cards.length) return;
+  const r = KC.rec, files = KC.cards.map((c,i) => new File([c.blob], `씨월드_${r.berthId}_${r.date}_${KC.cards.length>1?(i+1):'요약'}.png`, { type:'image/png' }));
+  try {
+    if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: `${r.vessel} · ${r.berth} 안전점검` }); toast('공유 창이 열렸습니다.'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  kcSaveAll();
+}
+
+/* ==================== BEFORE/AFTER COMPARISON CARD ==================== */
+let BA_CARD = null;
+async function openBeforeAfterModal(recId, fId) {
+  const rec = S.inspections.find(x => x.id === recId); if (!rec) return;
+  const f = (rec.findings || []).find(x => x.id === fId); if (!f) return;
+  const W = 1080, PAD = 44, CW = W - PAD * 2, FONT = 'sans-serif';
+  const imgB = await loadImgSafe(f.photo), imgA = await loadImgSafe(f.resolvedPhoto);
+  const pw = Math.floor((CW - 24) / 2), ph = Math.round(pw * 3 / 4);
+  const dummy = document.createElement('canvas').getContext('2d');
+  dummy.font = `800 28px ${FONT}`; const issL = wrapTxt(dummy, '[지적사항] ' + (f.issue || '-'), CW - 40);
+  dummy.font = `500 26px ${FONT}`; const guiL = wrapTxt(dummy, '[개선지도] ' + (f.guidance || '-'), CW - 40);
+  const H = 200 + 36 + 56 + ph + 34 + issL.length * 40 + guiL.length * 38 + 110;
+  const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#F1F5F9'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0F294A'; ctx.fillRect(0, 0, W, 200);
+  ctx.fillStyle = '#34D399'; ctx.font = `800 22px ${FONT}`; ctx.fillText('SEAWORLD 개선 전·후(Before/After) 조치완료 증빙', PAD, 54);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `800 40px ${FONT}`; ctx.fillText(`${rec.vessel} · ${rec.berth}`, PAD, 114);
+  ctx.fillStyle = '#CBD5E1'; ctx.font = `600 23px ${FONT}`; ctx.fillText(`${rec.company}  |  지적일: ${rec.date}  →  개선확인: ${f.resolvedDate || TODAY}`, PAD, 162);
+
+  let y = 228;
+  // Labels
+  rRect(ctx, PAD, y, pw, 44, 10); ctx.fillStyle = '#DC2626'; ctx.fill();
+  ctx.fillStyle = '#FFF'; ctx.font = `800 22px ${FONT}`; ctx.fillText('BEFORE (개선 전)', PAD + 18, y + 30);
+  rRect(ctx, PAD + pw + 24, y, pw, 44, 10); ctx.fillStyle = '#059669'; ctx.fill();
+  ctx.fillStyle = '#FFF'; ctx.fillText('AFTER (개선 후)', PAD + pw + 42, y + 30);
+  y += 54;
+  if (imgB) drawCover(ctx, imgB, PAD, y, pw, ph, 14);
+  else { rRect(ctx, PAD, y, pw, ph, 14); ctx.fillStyle = '#E2E8F0'; ctx.fill(); }
+  if (imgA) drawCover(ctx, imgA, PAD + pw + 24, y, pw, ph, 14);
+  else { rRect(ctx, PAD + pw + 24, y, pw, ph, 14); ctx.fillStyle = '#E2E8F0'; ctx.fill(); }
+  y += ph + 28;
+
+  const boxH = issL.length * 40 + guiL.length * 38 + 44;
+  rRect(ctx, PAD, y, CW, boxH, 18); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2; ctx.stroke();
+  let ty = y + 44;
+  ctx.fillStyle = '#0F172A'; ctx.font = `800 28px ${FONT}`; issL.forEach(ln => { ctx.fillText(ln, PAD + 22, ty); ty += 40; });
+  ty += 8;
+  ctx.fillStyle = '#334155'; ctx.font = `500 26px ${FONT}`; guiL.forEach(ln => { ctx.fillText(ln, PAD + 22, ty); ty += 38; });
+
+  ctx.fillStyle = '#E2E8F0'; ctx.fillRect(0, H - 64, W, 64);
+  ctx.fillStyle = '#475569'; ctx.font = `700 20px ${FONT}`; ctx.fillText('씨월드고속훼리 · 씨월드로지스 안전운항실', PAD, H - 24);
+
+  const blob = await new Promise(res => cvs.toBlob(res, 'image/png'));
+  BA_CARD = { dataUrl: cvs.toDataURL('image/png'), blob, name: `씨월드_전후비교_${rec.berthId}_${f.resolvedDate||TODAY}.png` };
+  showModal(`<div class="col">
+    <div class="row-b"><div style="font-size:14px;font-weight:800">개선 전·후(Before/After) 증빙 카드</div><button type="button" class="btn btn-sm btn-sub" onclick="closeModal()">닫기</button></div>
+    <div class="sub-box" style="text-align:center"><img src="${BA_CARD.dataUrl}" style="width:100%;max-height:52vh;object-fit:contain;border-radius:8px"/></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      <button type="button" class="btn btn-navy" onclick="copyBlobToClipboard(BA_CARD.blob)">이미지 복사</button>
+      <button type="button" class="btn btn-grn" onclick="shareGenericCard(BA_CARD)">공유</button>
+      <button type="button" class="btn" onclick="downloadBlob(BA_CARD.blob, BA_CARD.name)">PNG 저장</button>
+    </div>
+  </div>`);
+}
+async function shareGenericCard(cardObj) {
+  if (!cardObj) return;
+  const file = new File([cardObj.blob], cardObj.name, { type: 'image/png' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: cardObj.name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  downloadBlob(cardObj.blob, cardObj.name);
+}
+
+/* ==================== CARRY-OVER (지난 지적 이어보기 + 완료사진) ==================== */
+function getUnresolvedPast(berthId, currentWeek) {
+  const list = [];
+  S.inspections.filter(r => r.berthId === berthId && r.weekStart < currentWeek)
+    .sort((a, b) => b.weekStart.localeCompare(a.weekStart))
+    .forEach(r => (r.findings || []).forEach(f => {
+      if (!f.issue || !f.issue.trim()) return;
+      if (f.resolvedWeek && f.resolvedWeek < currentWeek) return;
+      list.push({ rec: r, f });
+    }));
+  return list;
+}
+function togglePastAction(recId, fId, type) {
+  const rec = S.inspections.find(x => x.id === recId); if (!rec) return;
+  const f = rec.findings.find(x => x.id === fId); if (!f) return;
+  if (!f.followUps) f.followUps = {};
+  const cur = f.followUps[S.week], d = (S.editRec && S.editRec.date) || (getMon(TODAY) === S.week ? TODAY : S.week);
+  if (cur && cur.type === type) {
+    delete f.followUps[S.week];
+    if (f.resolvedWeek === S.week) { f.resolvedWeek = null; f.resolvedDate = null; }
+    toast('확인을 취소했습니다.');
+  } else {
+    f.followUps[S.week] = { type, date: d };
+    if (type === 'resolved') { f.resolvedWeek = S.week; f.resolvedDate = d; toast('개선확인 기록됨 (완료사진 선택 첨부 가능)'); }
+    else { if (f.resolvedWeek === S.week) { f.resolvedWeek = null; f.resolvedDate = null; } toast('반복지적 기록됨 (신규 중복 집계 안 함)'); }
+  }
+  saveAll(); render();
+}
+async function onResolvedPhoto(recId, fId, e) {
+  const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  const rec = S.inspections.find(x => x.id === recId); if (!rec) return;
+  const f = rec.findings.find(x => x.id === fId); if (!f) return;
+  const [dataUrl, meta] = await Promise.all([compressImage(file), extractPhotoMeta(file)]);
+  f.resolvedPhoto = dataUrl; f.resolvedPhotoAt = meta ? meta.raw : TODAY;
+  saveAll(); render(); toast('조치 완료 사진이 첨부되었습니다.');
+}
+function renderPastCarryOverBanner(berthId) {
+  const list = getUnresolvedPast(berthId, S.week);
+  if (!list.length) return '';
+  const itemsHtml = S.pastOpen ? `<div class="col" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">` + list.map(({ rec, f }) => {
+    const fu = f.followUps && f.followUps[S.week], isRes = fu && fu.type === 'resolved', isRep = fu && fu.type === 'repeat';
+    return `<div class="sub-box col" style="gap:8px">
+      <div class="row-b">
+        <span style="font-size:11.5px;font-weight:700;color:var(--txt-m)">${rec.date} 지적</span>
+        ${isRes ? '<span class="badge b-grn">금주 개선확인</span>' : isRep ? '<span class="badge b-red">금주 반복지적</span>' : '<span class="badge b-amb">미해결</span>'}
+      </div>
+      <div class="grid2" style="gap:8px">
+        <div>
+          ${f.photo ? `<div class="p43"><img src="${f.photo}"/></div>` : ''}
+          ${isRes && f.resolvedPhoto ? `<div style="font-size:10.5px;font-weight:700;color:var(--txt-m);margin-top:4px">▲ 개선 전(Before)</div>` : ''}
+        </div>
+        ${isRes && f.resolvedPhoto ? `<div><div class="p43"><img src="${f.resolvedPhoto}"/></div><div style="font-size:10.5px;font-weight:700;color:var(--grn);margin-top:4px">▲ 개선 후(After) ${esc(f.resolvedPhotoAt||'')}</div></div>` : `<div class="col" style="justify-content:center">
+          <div style="font-size:12.5px;font-weight:700">[문제점] ${esc(f.issue)}</div>
+          <div style="font-size:12px;color:var(--txt-s)">[개선지도] ${esc(f.guidance || '-')}</div>
+        </div>`}
+      </div>
+      ${isRes && f.resolvedPhoto ? `<div style="font-size:12px"><b>[문제점]</b> ${esc(f.issue)} · <b>[개선지도]</b> ${esc(f.guidance||'-')}</div>` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button type="button" class="btn ${isRes?'btn-grn':''}" style="${isRes?'':'border-color:#059669;color:#059669'}" onclick="togglePastAction('${rec.id}','${f.id}','resolved')">✓ 개선확인</button>
+        <button type="button" class="btn ${isRep?'btn-red':''}" style="${isRep?'':'border-color:#DC2626;color:#DC2626'}" onclick="togglePastAction('${rec.id}','${f.id}','repeat')">! 반복지적</button>
+      </div>
+      ${isRes ? `<div class="row-b" style="padding-top:4px;border-top:1px dashed var(--line)">
+        <label class="btn btn-sm btn-sub" style="cursor:pointer">+ 완료사진 첨부(선택)<input type="file" accept="image/*" class="hidden" onchange="onResolvedPhoto('${rec.id}','${f.id}',event)"/></label>
+        ${f.resolvedPhoto ? `<button type="button" class="btn btn-sm btn-navy" onclick="openBeforeAfterModal('${rec.id}','${f.id}')">전·후 비교 카드</button>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('') + `</div>` : '';
+  return `<div class="card" style="border-left:4px solid #F59E0B;padding:10px 12px">
+    <button type="button" class="row-b" style="width:100%" onclick="S.pastOpen=!S.pastOpen;render()">
+      <span style="font-size:12.5px;font-weight:800;color:var(--amb)">지난 지적 ${list.length}건 ${S.pastOpen ? '▴' : '▾'}</span>
+      <span style="font-size:11px;color:var(--txt-m)">${S.pastOpen ? '접기' : '펼쳐서 확인'}</span>
+    </button>
+    ${itemsHtml}
+  </div>`;
+}
+
+/* ==================== HEADER & NAV ==================== */
+function renderHeader() {
+  document.getElementById('hdr-week').textContent = weekRangeLbl(S.week);
+  const wRecs = S.inspections.filter(r => r.weekStart === S.week), recMap = {};
+  wRecs.forEach(r => recMap[r.berthId] = r);
+  let doneCnt = 0;
+  document.getElementById('seg-bar').innerHTML = BERTHS.map(b => {
+    const st = recMap[b.id] ? recMap[b.id].status : 'none';
+    if (st === 'done' || st === 'skip') doneCnt++;
+    const bg = st === 'done' ? '#34D399' : st === 'draft' ? '#FBBF24' : st === 'skip' ? '#94A3B8' : 'rgba(255,255,255,.25)';
+    return `<button type="button" class="seg-blk" style="background:${bg}" onclick="openBerth('${b.id}')" title="${b.vessel} · ${b.berth}"></button>`;
+  }).join('');
+  document.getElementById('hdr-prog').textContent = `${doneCnt}/10`;
+
+  const rem = BERTHS.filter(b => !recMap[b.id] || recMap[b.id].status === 'draft');
+  document.getElementById('hdr-rem').innerHTML = rem.length
+    ? `<span style="font-size:10.5px;color:#CBD5E1;font-weight:700;flex-shrink:0">남은 ${rem.length}:</span>` +
+      rem.map(b => `<button type="button" onclick="openBerth('${b.id}')" style="padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);color:#FFF;font-size:11px;font-weight:700;flex-shrink:0">${b.id}</button>`).join('')
+    : `<span style="font-size:11px;color:#6EE7B7;font-weight:700">✓ 이번 주 10개 부두 점검 완료</span>`;
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('act', b.dataset.tab === S.tab));
+  document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('act', b.dataset.mtab === S.tab));
+}
+function setTab(t) { S.tab = t; S.sub = 'list'; render(); scrollTopAll(); }
+function shiftWeek(days) { S.week = addDays(S.week, days); S.selCalDate = null; render(); }
+function toggleDark() { Store.save('dark', document.documentElement.classList.toggle('dark')); }
+function openBackupQuick() { S.tab = 'stats'; S.statSub = 'backup'; render(); scrollTopAll(); }
+
+/* ==================== TAB 1: INSPECT ==================== */
+function renderCalendar() {
+  const weeks = [addDays(S.week,-21), addDays(S.week,-14), addDays(S.week,-7), S.week];
+  const days = ['월','화','수','목','금','토','일'];
+  const rows = weeks.map(w => {
+    const done = S.inspections.filter(r => r.weekStart === w && (r.status === 'done' || r.status === 'skip')).length;
+    let tds = `<td onclick="S.week='${w}';S.selCalDate=null;render()" style="${w===S.week?'background:#0F294A;color:#FFF;font-weight:800':'background:var(--sub);font-weight:700'}">
+      <div style="font-size:10px">${w.slice(5).replace('-','/')}</div>
+      <div style="font-size:11px;color:${w===S.week?'#FCD34D':done===10?'var(--grn)':'inherit'}">${done}/10</div></td>`;
+    for (let d = 0; d < 7; d++) {
+      const iso = addDays(w, d);
+      const dRecs = S.inspections.filter(r => r.date === iso);
+      const dDone = dRecs.filter(r => r.status === 'done').length, dDraft = dRecs.filter(r => r.status === 'draft').length;
+      const dActs = S.activities.filter(a => a.date === iso).length;
+      tds += `<td onclick="S.selCalDate='${iso}';render()" class="${S.selCalDate===iso?'cal-sel':''}">
+        <div style="font-size:10px;${iso===TODAY?'font-weight:800;color:#2563EB':'color:var(--txt-m)'}">${Number(iso.slice(8))}</div>
+        <div style="font-size:10px;font-weight:800;min-height:14px">
+          ${dDone?`<span style="color:var(--grn)">${dDone}</span>`:''}${dDraft?`<span style="color:var(--amb)">•${dDraft}</span>`:''}${dActs?`<span style="color:var(--ind)">◆</span>`:''}
+        </div></td>`;
+    }
+    return `<tr>${tds}</tr>`;
+  }).join('');
+
+  let sumBar = '';
+  if (S.selCalDate) {
+    const recs = S.inspections.filter(r => r.date === S.selCalDate), acts = S.activities.filter(a => a.date === S.selCalDate);
+    const chips = [
+      ...recs.map(r => `<button type="button" class="badge b-grn" style="padding:4px 8px" onclick="S.week='${r.weekStart}';openBerth('${r.berthId}')">${r.berthId} (${r.status==='done'?'완료':'작성중'})</button>`),
+      ...acts.map(a => `<button type="button" class="badge b-ind" style="padding:4px 8px" onclick="S.week='${a.weekStart}';setTab('activity');editActivity('${a.id}')">◆ ${esc(a.category)}</button>`)
+    ];
+    sumBar = `<div class="chip-bar no-sb" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+      <span style="font-size:11.5px;font-weight:800;flex-shrink:0">${S.selCalDate.slice(5)}:</span>
+      ${chips.length ? chips.join('') : '<span style="font-size:11.5px;color:var(--txt-m)">기록 없음</span>'}
+    </div>`;
+  }
+  return `<section class="card" style="padding:10px 12px">
+    <div class="row-b">
+      <button type="button" style="font-size:12.5px;font-weight:800" onclick="S.calOpen=!S.calOpen;render()">최근 4주 점검 달력 ${S.calOpen ? '▴' : '▾'}</button>
+      <div class="row" style="font-size:10.5px;color:var(--txt-m);gap:8px"><span style="color:var(--grn);font-weight:700">숫자 완료</span><span style="color:var(--amb);font-weight:700">•작성중</span><span style="color:var(--ind);font-weight:700">◆활동</span></div>
+    </div>
+    ${S.calOpen ? `<div style="margin-top:8px;overflow-x:auto"><table class="cal-tbl"><thead><tr><th style="width:52px">주차</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${sumBar}</div>` : ''}
+  </section>`;
+}
+
+function renderInspectList() {
+  const recMap = {}; S.inspections.filter(r => r.weekStart === S.week).forEach(r => recMap[r.berthId] = r);
+  let list = [...BERTHS];
+  if (S.remFirst) list.sort((a,b) => { const rk = x => !recMap[x.id]?0:recMap[x.id].status==='draft'?1:2; return rk(a)-rk(b); });
+  const groups = {}; list.forEach(b => { const k = S.grp === 'vessel' ? b.vessel : b.port; (groups[k] = groups[k] || []).push(b); });
+
+  const gHtml = Object.keys(groups).map(g => `<div class="col" style="gap:6px">
+    <div style="font-size:12px;font-weight:800;color:var(--txt-s);padding-left:4px">${g}</div>
+    <div class="grid3">${groups[g].map(b => {
+      const r = recMap[b.id], st = r ? r.status : 'none';
+      const stCls = st==='done'?'st-done':st==='draft'?'st-draft':st==='skip'?'st-skip':'st-none';
+      const badge = st==='done'?'<span class="badge b-grn">완료</span>':st==='draft'?'<span class="badge b-amb">작성중</span>':st==='skip'?'<span class="badge b-mut">미점검</span>':'<span class="badge b-red">미기록</span>';
+      const fCnt = r ? r.findings.filter(f => f.issue && f.issue.trim()).length : 0;
+      const pastCnt = getUnresolvedPast(b.id, S.week).length;
+      return `<div class="card b-card ${stCls} col" style="justify-content:space-between;gap:8px" onclick="openBerth('${b.id}')">
+        <div class="row-b" style="align-items:flex-start;flex-wrap:nowrap">
+          <div style="min-width:0">
+            <div style="font-size:14px;font-weight:800" class="trunc">${b.vessel} <span style="font-size:12px;font-weight:700;color:var(--txt-s)">· ${b.berth}</span></div>
+            <div style="font-size:11px;color:var(--txt-m);margin-top:2px">${b.company}${r ? ` · ${r.date} ${r.time||''}` : ''}</div>
+          </div>${badge}
+        </div>
+        <div class="row-b">
+          <div class="row" style="gap:4px;flex-wrap:wrap">
+            ${fCnt ? `<span class="badge b-red">지적 ${fCnt}건</span>` : ''}
+            ${pastCnt ? `<span class="badge b-amb">지난 지적 ${pastCnt}건</span>` : ''}
+          </div>
+          ${r ? `<div class="row" style="gap:4px" onclick="event.stopPropagation()">
+            <button type="button" class="btn btn-sm btn-navy" onclick="quickShareKakaoCard('${r.id}')">카톡 카드</button>
+            <button type="button" class="btn btn-sm btn-sub" style="padding:0 7px" onclick="openKakaoCardModal('${r.id}')" title="카톡 카드 옵션">⚙</button>
+          </div>` : ''}
+        </div>
+      </div>`;
+    }).join('')}</div>
+  </div>`).join('');
+
+  return `${renderCalendar()}
+  <div class="row-b">
+    <div class="row" style="gap:6px">
+      <button type="button" class="btn btn-sm" onclick="S.grp=S.grp==='vessel'?'port':'vessel';render()">${S.grp==='vessel'?'선박별':'항구별'} <span class="kbd">V</span></button>
+      <button type="button" class="btn btn-sm ${S.remFirst?'btn-navy':''}" onclick="S.remFirst=!S.remFirst;render()">남은 부두 먼저 <span class="kbd">U</span></button>
+    </div>
+    <div class="row" style="gap:6px">
+      <button type="button" class="btn btn-sm btn-navy" onclick="openNextUnrecorded()">다음 미기록 <span class="kbd">N</span></button>
+      <button type="button" class="btn btn-sm" onclick="setTab('activity')">활동보고 →</button>
+    </div>
+  </div>
+  <div class="col" style="gap:12px">${gHtml}</div>`;
+}
+
+function openBerth(berthId) {
+  const b = BERTHS.find(x => x.id === berthId); if (!b) return;
+  const ex = S.inspections.find(x => x.weekStart === S.week && x.berthId === berthId);
+  S.editRec = ex ? JSON.parse(JSON.stringify(ex)) : {
+    id: `i_${S.week}_${b.id}`, weekStart: S.week, berthId: b.id, vessel: b.vessel, berth: b.berth, company: b.company,
+    date: getMon(TODAY) === S.week ? TODAY : S.week, time: '', timeManual: false, workType: '출항 선적',
+    inspector: '오성민', status: 'draft', skipReason: '',
+    checks: ['','','','','',''], findings: [emptyF(), emptyF(), emptyF(), emptyF()]
+  };
+  S.tab = 'inspect'; S.sub = 'step1'; S.slot = 0; S.s1Focus = 0; S.pastOpen = false;
+  render(); scrollTopAll();
+}
+function openNextUnrecorded() {
+  const doneIds = new Set(S.inspections.filter(r => r.weekStart === S.week && (r.status === 'done' || r.status === 'skip')).map(r => r.berthId));
+  const next = BERTHS.find(b => !doneIds.has(b.id));
+  if (next) openBerth(next.id); else toast('이번 주 모든 부두 점검이 완료되었습니다.');
+}
+function upsertEditRec() {
+  const idx = S.inspections.findIndex(x => x.id === S.editRec.id), copy = JSON.parse(JSON.stringify(S.editRec));
+  if (idx >= 0) S.inspections[idx] = copy; else S.inspections.push(copy);
+  saveAll();
+}
+
+/* ==================== STEP 1 ==================== */
+function renderStep1() {
+  const r = S.editRec;
+  const itemsHtml = CHECK_ITEMS.map((it, i) => {
+    const v = r.checks[i], openD = !!S.s1OpenDesc[i];
+    const mkBtn = (val, cls) => `<button type="button" class="btn ${v===val?cls:''}" style="flex:1" onclick="setCheck(${i},'${val}')">${val}</button>`;
+    return `<div class="card col" style="gap:6px;${S.s1Focus===i?'outline:2px solid var(--navy)':''}" onclick="S.s1Focus=${i}">
+      <button type="button" style="text-align:left;font-size:13px;font-weight:800" onclick="event.stopPropagation();S.s1OpenDesc[${i}]=!S.s1OpenDesc[${i}];render()">${it.t} <span style="font-size:11px;color:var(--txt-m)">ⓘ</span></button>
+      ${openD ? `<div style="font-size:11.5px;color:var(--txt-m)">${it.d}</div>` : ''}
+      <div class="row" style="gap:6px">${mkBtn('양호','btn-grn')}${mkBtn('미흡','btn-red')}${mkBtn('해당없음','btn-sub')}</div>
+    </div>`;
+  }).join('');
+  return `<div class="col">
+    <div class="row-b">
+      <button type="button" class="btn btn-sm" onclick="S.sub='list';render();scrollTopAll()">← 목록</button>
+      <div style="text-align:center;min-width:0"><div style="font-size:14px;font-weight:800">${r.vessel} · ${r.berth}</div><div style="font-size:11px;color:var(--txt-m)">${r.company} · Step 1 (6항목)</div></div>
+      <button type="button" class="btn btn-sm btn-grn" onclick="setAllGood()">전체 양호 <span class="kbd">F</span></button>
+    </div>
+    ${renderPastCarryOverBanner(r.berthId)}
+    <div class="card grid4">
+      <div><label class="lbl">점검일자</label><input type="date" class="inp" value="${r.date}" onchange="S.editRec.date=this.value"/></div>
+      <div><label class="lbl">점검시간</label><input type="time" class="inp" value="${r.time||''}" oninput="S.editRec.time=this.value;S.editRec.timeManual=true"/></div>
+      <div><label class="lbl">작업구분</label><select class="inp" onchange="S.editRec.workType=this.value">${['출항 선적','입항 하역','계류·정비','상시'].map(w=>`<option ${r.workType===w?'selected':''}>${w}</option>`).join('')}</select></div>
+      <div style="display:flex;align-items:flex-end"><button type="button" class="btn btn-sub" style="width:100%" onclick="markSkip()">미점검 처리</button></div>
+    </div>
+    <div class="grid2">${itemsHtml}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <button type="button" class="btn" onclick="saveStep1()">임시저장 <span class="kbd">Ctrl+S</span></button>
+      <button type="button" class="btn btn-navy" onclick="goStep2()">지적·사진 →</button>
+      <button type="button" class="btn btn-grn" onclick="finishInspect()">점검 완료 <span class="kbd">Ctrl+↵</span></button>
+    </div>
+  </div>`;
+}
+function setCheck(i, val) { S.editRec.checks[i] = val; S.s1Focus = i; render(); }
+function setAllGood() { S.editRec.checks = ['양호','양호','양호','양호','양호','양호']; render(); toast('6개 항목 전체 양호 적용'); }
+function markSkip() { S.editRec.status = 'skip'; upsertEditRec(); S.sub = 'list'; render(); scrollTopAll(); toast('미점검 저장됨'); }
+function saveStep1() { S.editRec.status = 'draft'; upsertEditRec(); toast('임시저장 되었습니다.'); }
+function goStep2() { upsertEditRec(); S.sub = 'step2'; S.slot = 0; render(); scrollTopAll(); }
+function finishInspect() { if (S.sub === 'step2') syncS2(); S.editRec.status = 'done'; upsertEditRec(); S.sub = 'list'; render(); scrollTopAll(); toast('점검 완료 저장됨'); }
+
+/* ==================== STEP 2 (PHRASE PRESETS + EXIF + SLOTS) ==================== */
+function syncS2() {
+  if (!S.editRec || S.sub !== 'step2') return;
+  const f = S.editRec.findings[S.slot];
+  const iss = document.getElementById('s2-issue'), gui = document.getElementById('s2-guid'), own = document.getElementById('s2-owner');
+  if (iss) f.issue = iss.value; if (gui) f.guidance = gui.value; if (own) f.owner = own.value;
+}
+function switchSlot(idx) {
+  syncS2(); S.slot = idx;
+  const p1 = document.getElementById('inp-p1'), pm = document.getElementById('inp-pm');
+  if (p1) p1.value = ''; if (pm) pm.value = '';
+  render(); scrollTopAll();
+}
+function renderStep2() {
+  const r = S.editRec, f = r.findings[S.slot];
+  const slotBtns = [0,1,2,3].map(i => {
+    const sf = r.findings[i], has = !!(sf.photo || (sf.issue && sf.issue.trim()));
+    return `<button type="button" class="btn ${S.slot===i?'btn-navy':has?'btn-sub':''}" style="flex:1;${S.slot!==i&&has?'border-color:#3B82F6':''}" onclick="switchSlot(${i})">${CNUM[i]}${sf.important?'★':''}${has?'●':''}</button>`;
+  }).join('');
+  const exifBar = (f.photo && f.capturedAt) ? `<div class="row-b sub-box" style="padding:6px 10px;font-size:11.5px">
+    <span>촬영 ${f.capturedDate.slice(5).replace('-','/')} ${f.capturedTime} · <b>${f.capturedSource}</b></span>
+    ${r.time !== f.capturedTime ? `<button type="button" class="btn btn-sm btn-navy" onclick="applySlotCaptureTime(${S.slot})">촬영시각 ${f.capturedTime} 반영</button>` : `<span style="color:var(--grn);font-weight:800">✓ 점검시간 반영됨</span>`}
+  </div>` : '';
+
+  return `<div class="col">
+    <div class="row-b">
+      <button type="button" class="btn btn-sm" onclick="syncS2();S.sub='step1';render();scrollTopAll()">← Step 1</button>
+      <div style="text-align:center;min-width:0"><div style="font-size:14px;font-weight:800">${r.vessel} · ${r.berth}</div><div style="font-size:11px;color:var(--txt-m)">Step 2 · ${CNUM[S.slot]}번 지적·사진</div></div>
+      <div class="row" style="gap:4px">
+        <button type="button" class="btn btn-sm btn-amb" onclick="quickShareKakaoCard(S.editRec)">카톡 카드</button>
+        <button type="button" class="btn btn-sm btn-sub" style="padding:0 7px" onclick="openKakaoCardModal(S.editRec)" title="카톡 카드 옵션">⚙</button>
+        <button type="button" class="btn btn-sm" onclick="syncS2();openA4Modal('indiv',S.editRec)">A4</button>
+      </div>
+    </div>
+    ${renderPastCarryOverBanner(r.berthId)}
+    <div class="row" style="gap:6px">${slotBtns}</div>
+
+    <div class="grid2">
+      <div class="card col">
+        <div class="row-b">
+          <span style="font-size:12.5px;font-weight:800">${CNUM[S.slot]}번 현장 사진 (4:3)</span>
+          <div class="row" style="gap:4px">
+            <button type="button" class="btn btn-sm btn-sub" onclick="moveSlot(-1)">◀</button>
+            <button type="button" class="btn btn-sm btn-sub" onclick="moveSlot(1)">▶</button>
+            ${f.photo ? `<button type="button" class="btn btn-sm btn-sub" style="color:var(--red)" onclick="clearSlotPhoto()">삭제</button>` : ''}
+          </div>
+        </div>
+        <div id="s2-pwrap">${f.photo ? `<div class="p43"><img src="${f.photo}"/></div>` : `<div class="p43" style="background:var(--sub);border:1.5px dashed var(--line-s)"><span style="font-size:12px;color:var(--txt-m);font-weight:700">사진을 촬영하거나 첨부하세요 (4:3)</span></div>`}</div>
+        ${exifBar}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <label class="btn btn-navy" style="cursor:pointer">단건 사진 첨부<input id="inp-p1" type="file" accept="image/*" class="hidden" onchange="onSinglePhoto(event)"/></label>
+          <label class="btn" style="cursor:pointer">일괄 올리기 (최대 4장)<input id="inp-pm" type="file" accept="image/*" multiple class="hidden" onchange="onBatchPhoto(event)"/></label>
+        </div>
+      </div>
+
+      <div class="card col">
+        <div class="row-b">
+          <span style="font-size:12.5px;font-weight:800">지적·개선지도 입력</span>
+          <button type="button" class="btn btn-sm ${f.important?'btn-amb':'btn-sub'}" onclick="toggleImportant()">${f.important?'★ 중요 (주간 볼드 ON)':'☆ 중요 (주간 볼드)'} <span class="kbd">Ctrl+B</span></button>
+        </div>
+        <div class="row" style="gap:6px">
+          <div class="chip-bar no-sb" style="flex:1">
+            ${S.phrases.map((p,idx)=>`<button type="button" class="chip" onclick="pickPhrase(${idx})">${esc(p.name)}</button>`).join('')}
+          </div>
+          <button type="button" class="btn btn-sm btn-sub" onclick="openPhraseModal()">편집</button>
+        </div>
+        <div><label class="lbl">문제점</label><textarea id="s2-issue" rows="2" class="inp" placeholder="현장 문제점을 입력하세요">${esc(f.issue)}</textarea></div>
+        <div><label class="lbl">개선지도</label><textarea id="s2-guid" rows="2" class="inp" placeholder="개선지도 및 조치내용을 입력하세요">${esc(f.guidance)}</textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="lbl">위험등급</label><div class="row" style="gap:4px">${['상','중','하'].map(rk=>`<button type="button" class="btn btn-sm ${f.risk===rk?(rk==='상'?'btn-red':rk==='중'?'btn-amb':'btn-grn'):''}" style="flex:1" onclick="syncS2();S.editRec.findings[S.slot].risk='${rk}';render()">${rk}</button>`).join('')}</div></div>
+          <div><label class="lbl">이행담당</label><input id="s2-owner" type="text" class="inp" value="${esc(f.owner || r.company)}"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:4px">
+          <button type="button" class="btn btn-navy" onclick="saveSlotAndNext()">저장 후 다음 (${CNUM[(S.slot+1)%4]}) <span class="kbd">Ctrl+S</span></button>
+          <button type="button" class="btn btn-grn" onclick="finishInspect()">점검 완료 <span class="kbd">Ctrl+↵</span></button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function toggleImportant() { syncS2(); const f = S.editRec.findings[S.slot]; f.important = !f.important; render(); toast(f.important ? '★ 주간보고서 볼드 강조 ON' : '중요 표시 해제됨'); }
+function pickPhrase(idx) {
+  syncS2(); const p = S.phrases[idx]; if (!p) return;
+  const f = S.editRec.findings[S.slot];
+  if ((f.issue && f.issue.trim()) || (f.guidance && f.guidance.trim())) {
+    showModal(`<div class="col">
+      <div style="font-size:14px;font-weight:800">상용구 적용 방식 선택 (${esc(p.name)})</div>
+      <div class="sub-box" style="font-size:12px"><b>[문제점]</b> ${esc(p.issue)}<br/><b>[개선지도]</b> ${esc(p.guidance)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <button type="button" class="btn btn-navy" onclick="applyPhraseMode(${idx},'replace')">기존 내용 교체</button>
+        <button type="button" class="btn btn-grn" onclick="applyPhraseMode(${idx},'append')">이어붙이기</button>
+        <button type="button" class="btn btn-sub" onclick="closeModal()">취소</button>
+      </div>
+    </div>`);
+  } else applyPhraseMode(idx, 'replace');
+}
+function applyPhraseMode(idx, mode) {
+  const p = S.phrases[idx], f = S.editRec.findings[S.slot];
+  if (mode === 'append') {
+    f.issue = f.issue ? (f.issue + ' / ' + p.issue) : p.issue;
+    f.guidance = f.guidance ? (f.guidance + ' / ' + p.guidance) : p.guidance;
+  } else { f.issue = p.issue; f.guidance = p.guidance; }
+  closeModal(); render(); toast(`상용구 '${p.name}' 적용됨`);
+}
+function openPhraseModal() {
+  showModal(`<div class="col">
+    <div class="row-b"><span style="font-size:14px;font-weight:800">지적·개선지도 상용구 편집</span><button type="button" class="btn btn-sm btn-sub" onclick="closeModal()">닫기</button></div>
+    <div class="sub-box col" style="gap:6px">
+      <input id="np-name" class="inp" placeholder="칩 이름 (예: 구명조끼 미착용)"/>
+      <input id="np-iss" class="inp" placeholder="문제점 문구"/>
+      <input id="np-gui" class="inp" placeholder="개선지도 문구"/>
+      <button type="button" class="btn btn-navy" onclick="addPhrase()">+ 새 상용구 추가</button>
+    </div>
+    <div class="col" style="max-height:240px;overflow-y:auto;gap:6px">
+      ${S.phrases.map((p,i)=>`<div class="row-b sub-box" style="padding:8px">
+        <div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:800">${esc(p.name)}</div><div class="trunc" style="font-size:11px;color:var(--txt-m)">${esc(p.issue)} → ${esc(p.guidance)}</div></div>
+        <button type="button" class="btn btn-sm btn-sub" style="color:var(--red)" onclick="S.phrases.splice(${i},1);saveAll();openPhraseModal();render()">삭제</button>
+      </div>`).join('')}
+    </div>
+  </div>`);
+}
+function addPhrase() {
+  const name = document.getElementById('np-name').value.trim(), issue = document.getElementById('np-iss').value.trim(), guidance = document.getElementById('np-gui').value.trim();
+  if (!name || !issue) return toast('칩 이름과 문제점을 입력하세요.');
+  S.phrases.unshift({ id:'p_'+Date.now(), name, issue, guidance });
+  saveAll(); openPhraseModal(); render(); toast('상용구가 추가되었습니다.');
+}
+function moveSlot(dir) { syncS2(); const n = (S.slot + dir + 4) % 4, a = S.editRec.findings; [a[S.slot], a[n]] = [a[n], a[S.slot]]; S.slot = n; render(); scrollTopAll(); }
+function clearSlotPhoto() { syncS2(); Object.assign(S.editRec.findings[S.slot], { photo:'', capturedAt:'', capturedDate:'', capturedTime:'', capturedSource:'' }); render(); }
+function saveSlotAndNext() { syncS2(); S.editRec.findings[S.slot].saved = true; upsertEditRec(); switchSlot((S.slot + 1) % 4); toast(`${CNUM[S.slot]}번 슬롯으로 이동됨`); }
+function applySlotCaptureTime(idx) {
+  const r = S.editRec, f = r.findings[idx]; if (!f || !f.capturedTime) return;
+  const prev = { date: r.date, time: r.time, timeManual: r.timeManual };
+  r.time = f.capturedTime; r.timeManual = false;
+  if (f.capturedDate && getMon(f.capturedDate) === S.week) r.date = f.capturedDate;
+  upsertEditRec(); render();
+  toast(`촬영시각(${f.capturedSource}) ${f.capturedTime} 반영됨`, () => { Object.assign(r, prev); upsertEditRec(); render(); });
+}
+function compressImage(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1200; let w = img.width, h = img.height;
+        if (w > max || h > max) { const sc = Math.min(max/w, max/h); w = Math.round(w*sc); h = Math.round(h*sc); }
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', 0.80));
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+function handlePhotoTimeAutoFill(r, meta) {
+  if (!r || !meta || !meta.time) return;
+  if (!r.time || !r.timeManual) {
+    const prev = { date: r.date, time: r.time, timeManual: r.timeManual };
+    r.time = meta.time; r.timeManual = false;
+    if (meta.date && getMon(meta.date) === S.week) r.date = meta.date;
+    toast(`촬영시각(${meta.source}) ${meta.time} 자동 반영`, () => { Object.assign(r, prev); upsertEditRec(); render(); });
+  } else if (r.time !== meta.time) toast(`촬영시각(${meta.source}) ${meta.time} 인식됨 — 하단 버튼으로 반영 가능`);
+}
+async function onSinglePhoto(e) {
+  const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  syncS2();
+  try {
+    const r = S.editRec, f = r.findings[S.slot];
+    const [dataUrl, meta] = await Promise.all([compressImage(file), extractPhotoMeta(file)]);
+    Object.assign(f, { photo: dataUrl, capturedAt: meta.raw, capturedDate: meta.date, capturedTime: meta.time, capturedSource: meta.source });
+    handlePhotoTimeAutoFill(r, meta); render();
+  } catch (err) { toast('사진 처리 실패'); }
+}
+async function onBatchPhoto(e) {
+  const files = Array.from(e.target.files || []).slice(0, 4); e.target.value = ''; if (!files.length) return;
+  syncS2(); let firstMeta = null;
+  for (let i = 0; i < files.length; i++) {
+    const idx = (S.slot + i) % 4, f = S.editRec.findings[idx];
+    const [dataUrl, meta] = await Promise.all([compressImage(files[i]), extractPhotoMeta(files[i])]);
+    Object.assign(f, { photo: dataUrl, capturedAt: meta.raw, capturedDate: meta.date, capturedTime: meta.time, capturedSource: meta.source });
+    if (!firstMeta) firstMeta = meta;
+  }
+  if (firstMeta) handlePhotoTimeAutoFill(S.editRec, firstMeta); render();
+}
+
+/* ==================== TAB 2: ACTIVITY (+ REPEAT PRESETS) ==================== */
+function renderActivityTab() {
+  const wActs = S.activities.filter(a => a.weekStart === S.week), edit = S.editActId ? S.activities.find(a => a.id === S.editActId) : null;
+  const listHtml = wActs.length ? wActs.map(a => `<div class="card row-b">
+    <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800" class="trunc"><span style="color:var(--ind)">[${esc(a.category)}]</span> ${esc(a.summary)}</div>
+    <div style="font-size:11px;color:var(--txt-m);margin-top:2px">${esc(a.datetime)} · ${esc(a.place)} · ${esc(a.count)}</div></div>
+    <div class="row" style="gap:4px">
+      <button type="button" class="btn btn-sm btn-sub" onclick="editActivity('${a.id}')">수정</button>
+      <button type="button" class="btn btn-sm btn-navy" onclick="openA4Modal('act',S.activities.find(x=>x.id==='${a.id}'))">A4</button>
+      <button type="button" class="btn btn-sm btn-sub" style="color:var(--red)" onclick="deleteActivity('${a.id}')">삭제</button>
+    </div>
+  </div>`).join('') : `<div class="card" style="text-align:center;font-size:12px;color:var(--txt-m)">이번 주 등록된 안전보건 활동이 없습니다.</div>`;
+
+  const pHtml = [0,1,2,3].map(i => {
+    const p = S.actPhotos[i] || { d:'', c:'' };
+    return `<div class="sub-box col" style="gap:6px"><div class="p43">${p.d?`<img src="${p.d}"/>`:`<span style="font-size:11px;color:#94A3B8">사진 ${i+1}</span>`}</div>
+      <input type="text" class="inp" style="padding:5px 7px;font-size:11.5px" value="${esc(p.c)}" oninput="S.actPhotos[${i}].c=this.value" placeholder="1줄 캡션"/>
+      <div class="row" style="gap:4px"><label class="btn btn-sm btn-navy" style="flex:1;cursor:pointer">첨부<input type="file" accept="image/*" class="hidden" onchange="onActPhoto(${i},event)"/></label>
+      ${p.d?`<button type="button" class="btn btn-sm btn-sub" style="color:var(--red)" onclick="S.actPhotos[${i}]={d:'',c:''};render()">삭제</button>`:''}</div></div>`;
+  }).join('');
+
+  return `<div class="col">
+    <div class="row-b"><span style="font-size:14px;font-weight:800">안전보건 활동보고 (${wActs.length}건)</span><button type="button" class="btn btn-sm btn-navy" onclick="setTab('weekly')">주간보고 →</button></div>
+    <div class="col" style="gap:6px">${listHtml}</div>
+    <div class="card col">
+      <div class="row-b"><span style="font-size:13px;font-weight:800">${edit ? '활동 수정' : '새 활동 등록'}</span>${edit ? `<button type="button" class="btn btn-sm btn-sub" style="color:var(--red)" onclick="resetActForm()">취소</button>` : ''}</div>
+      <div class="row" style="gap:6px">
+        <div class="chip-bar no-sb" style="flex:1">
+          ${S.actPresets.map((pr,idx)=>`<button type="button" class="chip" onclick="applyActPreset(${idx})">${esc(pr.name)}</button>`).join('')}
+        </div>
+        <button type="button" class="btn btn-sm btn-sub" onclick="saveCurrentActPreset()">+ 현재 양식 저장</button>
+        <button type="button" class="btn btn-sm btn-sub" onclick="openActPresetModal()">관리</button>
+      </div>
+      <div class="grid3" style="gap:8px">
+        <div><label class="lbl">구분</label><select id="a-cat" class="inp">${['합동안전점검','안전회의·협의체','안전보건교육','승선 지도감독','기타'].map(c=>`<option ${edit&&edit.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label class="lbl">주관</label><input id="a-host" class="inp" value="${esc(edit?edit.host:'씨월드고속훼리')}"/></div>
+        <div><label class="lbl">일시</label><input id="a-dt" class="inp" value="${esc(edit?edit.datetime:'')}" placeholder="YYYY-MM-DD HH:MM"/></div>
+        <div><label class="lbl">장소</label><input id="a-place" class="inp" value="${esc(edit?edit.place:'목포항 국내여객부두')}"/></div>
+        <div><label class="lbl">대상</label><input id="a-target" class="inp" value="${esc(edit?edit.target:'수급사 현장관리자')}"/></div>
+        <div><label class="lbl">인원</label><input id="a-cnt" class="inp" value="${esc(edit?edit.count:'')}" placeholder="예: 8명"/></div>
+      </div>
+      <div><label class="lbl">핵심 요약</label><input id="a-sum" class="inp" value="${esc(edit?edit.summary:'')}"/></div>
+      <div><label class="lbl">상세 내용</label><textarea id="a-det" rows="3" class="inp">${esc(edit?edit.detail:'')}</textarea></div>
+      <div><label class="lbl">증빙 보관</label><input id="a-ev" class="inp" value="${esc(edit?edit.evidence:'안전운항실 캐비닛 및 전자파일 보관')}"/></div>
+      <div class="grid4">${pHtml}</div>
+      <button type="button" class="btn btn-navy" onclick="saveActivity()">${edit ? '활동 수정 저장' : '활동 보고 등록'}</button>
+    </div>
+  </div>`;
+}
+function applyActPreset(idx) {
+  const pr = S.actPresets[idx]; if (!pr) return;
+  document.getElementById('a-cat').value = pr.category;
+  document.getElementById('a-host').value = pr.host;
+  document.getElementById('a-target').value = pr.target;
+  document.getElementById('a-place').value = pr.place;
+  document.getElementById('a-sum').value = pr.summary;
+  document.getElementById('a-det').value = pr.detail;
+  toast(`'${pr.name}' 프리셋이 적용되었습니다.`);
+}
+function saveCurrentActPreset() {
+  const cat = document.getElementById('a-cat').value, sum = document.getElementById('a-sum').value.trim();
+  const name = sum ? sum.slice(0, 10) : cat;
+  S.actPresets.unshift({
+    id: 'ap_' + Date.now(), name, category: cat,
+    host: document.getElementById('a-host').value.trim(), target: document.getElementById('a-target').value.trim(),
+    place: document.getElementById('a-place').value.trim(), summary: sum, detail: document.getElementById('a-det').value.trim()
+  });
+  saveAll(); render(); toast(`'${name}' 활동 프리셋으로 저장됨`);
+}
+function openActPresetModal() {
+  showModal(`<div class="col">
+    <div class="row-b"><span style="font-size:14px;font-weight:800">활동보고 반복 프리셋 관리</span><button type="button" class="btn btn-sm btn-sub" onclick="closeModal()">닫기</button></div>
+    <div class="col" style="max-height:280px;overflow-y:auto;gap:6px">
+      ${S.actPresets.map((p,i)=>`<div class="row-b sub-box" style="padding:8px">
+        <div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:800">${esc(p.name)} <span style="color:var(--ind)">(${esc(p.category)})</span></div><div class="trunc" style="font-size:11px;color:var(--txt-m)">${esc(p.summary)}</div></div>
+        <button type="button" class="btn btn-sm btn-sub" style="color:var(--red)" onclick="S.actPresets.splice(${i},1);saveAll();openActPresetModal();render()">삭제</button>
+      </div>`).join('')}
+    </div>
+  </div>`);
+}
+function editActivity(id) { const a = S.activities.find(x => x.id === id); if (!a) return; S.editActId = id; S.actPhotos = [0,1,2,3].map(i => (a.photos&&a.photos[i])?{...a.photos[i]}:{d:'',c:''}); render(); }
+function resetActForm() { S.editActId = null; S.actPhotos = [{d:'',c:''},{d:'',c:''},{d:'',c:''},{d:'',c:''}]; render(); }
+function deleteActivity(id) { S.activities = S.activities.filter(x => x.id !== id); if (S.editActId === id) resetActForm(); saveAll(); render(); toast('활동 삭제됨'); }
+async function onActPhoto(i, e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const [dataUrl, meta] = await Promise.all([compressImage(f), extractPhotoMeta(f)]);
+  S.actPhotos[i].d = dataUrl;
+  const dtInp = document.getElementById('a-dt');
+  if (dtInp && !dtInp.value.trim() && meta && meta.raw) { const prev = dtInp.value; dtInp.value = meta.raw; toast(`활동 일시(${meta.source}) ${meta.raw} 자동 반영`, () => { dtInp.value = prev; }); }
+  render();
+}
+function saveActivity() {
+  const dt = document.getElementById('a-dt').value.trim() || `${TODAY} 10:00`;
+  const obj = {
+    id: S.editActId || ('a_' + Date.now()), weekStart: S.week, date: dt.slice(0,10), datetime: dt,
+    category: document.getElementById('a-cat').value, host: document.getElementById('a-host').value.trim(),
+    place: document.getElementById('a-place').value.trim(), target: document.getElementById('a-target').value.trim(),
+    count: document.getElementById('a-cnt').value.trim(), summary: document.getElementById('a-sum').value.trim(),
+    detail: document.getElementById('a-det').value.trim(), evidence: document.getElementById('a-ev').value.trim(),
+    photos: JSON.parse(JSON.stringify(S.actPhotos))
+  };
+  if (!obj.summary) return toast('핵심 요약을 입력하세요.');
+  const idx = S.activities.findIndex(x => x.id === obj.id);
+  if (idx >= 0) S.activities[idx] = obj; else S.activities.push(obj);
+  resetActForm(); saveAll(); render(); toast('활동 보고 저장됨');
+}
+
+/* ==================== A4 REPORTS (3 FORMS) ==================== */
+function getWeekPastFollowUps(weekStart) {
+  const map = {};
+  S.inspections.filter(r => r.weekStart < weekStart).forEach(r => (r.findings||[]).forEach(f => {
+    const fu = f.followUps && f.followUps[weekStart]; if (!fu) return;
+    const tag = fu.type === 'resolved' ? `지난지적 개선확인 ${fu.date.slice(5).replace('-','/')}` : `지난지적 반복지적 ${fu.date.slice(5).replace('-','/')}`;
+    (map[r.berthId] = map[r.berthId] || []).push(`[${tag}] ${f.issue}`);
+  }));
+  return map;
+}
+function buildA4Indiv(r) {
+  const validF = (r.findings||[]).filter(f => (f.issue&&f.issue.trim())||f.photo);
+  const chkCols = CHECK_ITEMS.map((it,i) => {
+    const v = r.checks[i] || '-', st = v==='미흡'?'color:#DC2626;font-weight:800;background:#FEF2F2':v==='양호'?'color:#15803D;font-weight:700':'color:#64748B';
+    return `<tr><th style="width:45%;text-align:left">${it.t}</th><td style="text-align:center;${st}">${v}</td></tr>`;
+  }).join('');
+  const fRows = validF.length ? validF.map((f,idx)=>`<tr>
+    <td class="a4-pcell"><div class="a4-pbox">${f.photo?`<img src="${f.photo}"/>`:'<span style="color:#94A3B8">사진 없음</span>'}</div></td>
+    <td style="vertical-align:top;padding:6px">
+      <div style="font-weight:800;margin-bottom:3px">${CNUM[idx]} ${f.important?'<span style="background:#FEF3C7;color:#92400E;padding:1px 4px;border-radius:3px">[중요]</span> ':''}위험등급: <span style="color:${f.risk==='상'?'#DC2626':'#0F172A'}">${f.risk}</span> · 이행담당: ${esc(f.owner||r.company)}</div>
+      <div style="margin-bottom:4px"><b>[문제점]</b> ${esc(f.issue||'-')}</div><div><b>[개선지도]</b> ${esc(f.guidance||'-')}</div>
+    </td></tr>`).join('') : `<tr><td colspan="2" style="text-align:center;padding:18px;color:#64748B">금주 특이 지적사항 없음 (전 항목 양호)</td></tr>`;
+  return `<div class="a4-page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">${SEAWORLD_SVG}<div style="font-size:9px;color:#475569">문서번호: SW-SAFE-${weekCode(r.weekStart)}-${r.berthId}</div></div>
+    <div style="text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;margin-bottom:8px;border-bottom:2px solid #0F294A;padding-bottom:4px">부두 사업장 안전순회점검 보고서</div>
+    <table class="a4-tbl" style="margin-bottom:6px">
+      <tr><th style="width:15%">선박명</th><td style="width:35%"><b>${esc(r.vessel)}</b></td><th style="width:15%">점검부두</th><td style="width:35%">${esc(r.berth)}</td></tr>
+      <tr><th>수급업체</th><td>${esc(r.company)}</td><th>점검일시</th><td>${esc(r.date)} ${esc(r.time||'')} (${esc(r.workType||'')})</td></tr>
+      <tr><th>점검자</th><td>${esc(r.inspector||'오성민')}</td><th>점검상태</th><td>${r.status==='done'?'점검완료':r.status==='skip'?'미점검':'작성중'}</td></tr>
+    </table>
+    <table class="a4-tbl" style="margin-bottom:6px">${chkCols}</table>
+    <table class="a4-tbl" style="margin-bottom:6px"><tr><th style="width:50%">현장 증빙 사진 (4:3)</th><th style="width:50%">문제점 및 개선지도</th></tr>${fRows}</table>
+    <table class="a4-tbl"><tr><th style="width:18%;height:38px">결재자 의견</th><td></td></tr></table>
+  </div>`;
+}
+function buildA4Weekly() {
+  const wRecs = S.inspections.filter(r => r.weekStart === S.week), wActs = S.activities.filter(a => a.weekStart === S.week), fuMap = getWeekPastFollowUps(S.week);
+  const doneCnt = wRecs.filter(r => r.status === 'done' || r.status === 'skip').length;
+  let totalF = 0, highF = 0, repCnt = 0;
+  wRecs.forEach(r => (r.findings||[]).forEach(f => { if (f.issue&&f.issue.trim()) { totalF++; if (f.risk==='상') highF++; } }));
+  Object.values(fuMap).forEach(arr => arr.forEach(s => { if (s.includes('반복지적')) repCnt++; }));
+  const nextFocus = (S.weeklyMeta[S.week] && S.weeklyMeta[S.week].nextFocus) || '', recMap = {};
+  wRecs.forEach(r => recMap[r.berthId] = r);
+  const rowsHtml = BERTHS.map(b => {
+    const r = recMap[b.id], fs = r ? (r.findings||[]).filter(f => f.issue&&f.issue.trim()) : [], fus = fuMap[b.id] || [], hasImp = fs.some(f => f.important);
+    const issueTxt = fs.length ? fs.map(f => `<div class="${f.important?'a4-imp':''}">${f.important?'★ ':'• '}${esc(f.issue)}</div>`).join('') : (r ? '이상 없음' : '<span style="color:#94A3B8">미기록</span>');
+    const actTxt = [...fs.map(f => `<div class="${f.important?'a4-imp':''}">${f.important?'★ ':'• '}${esc(f.guidance||'-')}</div>`), ...fus.map(s => `<div style="color:#0F294A;font-weight:700">${esc(s)}</div>`)].join('') || '-';
+    return `<tr><td style="text-align:center;font-weight:700">${b.vessel}</td><td>${b.berth}<br/><span style="font-size:9px;color:#64748B">${b.company}</span></td><td style="text-align:center">${r?r.date.slice(5):'-'}</td><td class="${hasImp?'a4-imp':''}">${issueTxt}</td><td>${actTxt}</td></tr>`;
+  }).join('');
+  const narrHtml = `<div style="border:1px solid #374151;padding:8px;margin-bottom:6px;line-height:1.6">${BERTHS.map(b => {
+    const r = recMap[b.id], fs = r ? (r.findings||[]).filter(f => f.issue&&f.issue.trim()) : [], fus = fuMap[b.id] || [];
+    if (!fs.length && !fus.length) return '';
+    return `<div style="margin-bottom:4px"><b>[${b.vessel} / ${b.berth}]</b> ` + fs.map(f => `<span class="${f.important?'a4-imp':''}">${f.important?'★ ':''}${esc(f.issue)} → ${esc(f.guidance)}</span>`).join(' / ') + (fus.length ? ` <span style="color:#0F294A;font-weight:700">${esc(fus.join(' / '))}</span>` : '') + `</div>`;
+  }).join('') || '금주 특이 지적사항 없음'}</div>`;
+  const actRows = wActs.length ? wActs.map(a => `<tr><td style="text-align:center">${esc(a.date.slice(5))}</td><td style="text-align:center;font-weight:700">${esc(a.category)}</td><td>${esc(a.summary)}</td><td style="text-align:center">${esc(a.place)}</td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#64748B">금주 활동 내역 없음</td></tr>`;
+  return `<div class="a4-page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">${SEAWORLD_SVG}<div style="font-size:9px;color:#475569">문서번호: SW-SAFE-${weekCode(S.week)}-WK</div></div>
+    <div style="text-align:center;font-size:17px;font-weight:800;letter-spacing:1.5px;margin-bottom:6px;border-bottom:2px solid #0F294A;padding-bottom:4px">주간 부두 안전순회점검 및 활동 보고서</div>
+    <div style="display:flex;justify-content:space-between;background:#F1F5F9;border:1px solid #CBD5E1;padding:5px 8px;margin-bottom:6px;font-weight:700;font-size:10px">
+      <span>보고기간: ${weekRangeLbl(S.week)}</span><span>완료 ${doneCnt}/10 · 지적 ${totalF} · 위험상 ${highF} · 반복 ${repCnt} · 활동 ${wActs.length}</span>
+    </div>
+    <div style="font-weight:800;margin:4px 0">1. 부두별 순회점검 결과</div>
+    ${S.wkFmt==='table'?`<table class="a4-tbl" style="margin-bottom:6px"><tr><th style="width:14%">선박</th><th style="width:20%">부두 / 업체</th><th style="width:8%">일자</th><th style="width:29%">주요 지적사항</th><th style="width:29%">조치현황</th></tr>${rowsHtml}</table>`:narrHtml}
+    <div style="font-weight:800;margin:6px 0 4px">2. 주간 안전보건 활동 실적</div>
+    <table class="a4-tbl" style="margin-bottom:6px"><tr><th style="width:10%">일자</th><th style="width:18%">구분</th><th style="width:48%">핵심 내용</th><th style="width:24%">장소</th></tr>${actRows}</table>
+    ${nextFocus?`<div style="font-weight:800;margin:6px 0 4px">3. 차주 중점 관리 사항</div><div style="border:1px solid #374151;padding:6px;background:#F8FAFC">${esc(nextFocus)}</div>`:''}
+  </div>`;
+}
+function buildA4Activity(a) {
+  const pCells = [0,1,2,3].map(i => {
+    const p = (a.photos && a.photos[i]) || { d:'', c:'' };
+    return `<td class="a4-pcell"><div class="a4-pbox">${p.d?`<img src="${p.d}"/>`:'<span style="color:#94A3B8">사진 없음</span>'}</div><div style="padding:3px 5px;font-size:9.5px;text-align:center;border-top:0.7px solid #CBD5E1;background:#F8FAFC">${esc(p.c||'-')}</div></td>`;
+  });
+  return `<div class="a4-page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">${SEAWORLD_SVG}<div style="font-size:9px;color:#475569">문서번호: SW-SAFE-${weekCode(a.weekStart)}-ACT</div></div>
+    <div style="text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;margin-bottom:8px;border-bottom:2px solid #0F294A;padding-bottom:4px">안전보건관리 활동 실시 보고서</div>
+    <table class="a4-tbl" style="margin-bottom:6px">
+      <tr><th style="width:15%">활동구분</th><td style="width:35%"><b>${esc(a.category)}</b></td><th style="width:15%">주관</th><td style="width:35%">${esc(a.host)}</td></tr>
+      <tr><th>일시</th><td>${esc(a.datetime)}</td><th>장소</th><td>${esc(a.place)}</td></tr>
+      <tr><th>대상</th><td>${esc(a.target)}</td><th>참석인원</th><td>${esc(a.count)}</td></tr>
+      <tr><th>■ 핵심 요약</th><td colspan="3" style="font-weight:800;background:#FFFBEB">${esc(a.summary)}</td></tr>
+      <tr><th>상세 내용</th><td colspan="3" style="white-space:pre-line">${esc(a.detail)}</td></tr>
+      <tr><th>증빙 보관</th><td colspan="3">${esc(a.evidence||'-')}</td></tr>
+    </table>
+    <table class="a4-tbl"><tr>${pCells[0]}${pCells[1]}</tr><tr>${pCells[2]}${pCells[3]}</tr></table>
+  </div>`;
+}
+
+/* ==================== TAB 3: WEEKLY ==================== */
+function renderWeeklyTab() {
+  const nextFocus = (S.weeklyMeta[S.week] && S.weeklyMeta[S.week].nextFocus) || '';
+  return `<div class="col">
+    <div class="card col">
+      <div class="row-b">
+        <span style="font-size:14px;font-weight:800">주간보고 마감 및 결재용 A4 출력</span>
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn btn-sm ${S.wkFmt==='table'?'btn-navy':'btn-sub'}" onclick="S.wkFmt='table';render()">표 형식</button>
+          <button type="button" class="btn btn-sm ${S.wkFmt==='narr'?'btn-navy':'btn-sub'}" onclick="S.wkFmt='narr';render()">서술형</button>
+        </div>
+      </div>
+      <div><label class="lbl">3. 차주 중점 관리 사항 (선택)</label><input class="inp" value="${esc(nextFocus)}" oninput="S.weeklyMeta[S.week]={nextFocus:this.value};saveAll()"/></div>
+      <div class="grid4">
+        <button type="button" class="btn" onclick="copyKakaoWeekly()">카톡 요약 복사</button>
+        <button type="button" class="btn" onclick="exportA4('png','weekly')">PNG 공유</button>
+        <button type="button" class="btn btn-navy" onclick="exportA4('pdf','weekly')">주간 PDF</button>
+        <button type="button" class="btn btn-grn" onclick="exportA4('pdf','bundle')">통합 결재 PDF</button>
+      </div>
+    </div>
+    <div class="a4-wrap">${buildA4Weekly()}</div>
+  </div>`;
+}
+
+/* ==================== TAB 4: STATS (4 SUB-TABS) ==================== */
+function collectAllFindings() {
+  const out = [];
+  S.inspections.forEach(r => (r.findings||[]).forEach(f => {
+    if (!f.issue || !f.issue.trim()) return;
+    out.push({ r, f, isRep: Object.values(f.followUps||{}).some(x => x.type==='repeat'), isRes: !!f.resolvedWeek });
+  }));
+  return out.sort((a,b) => b.r.date.localeCompare(a.r.date));
+}
+function renderStatsTab() {
+  const nav = `<div class="subtabs">
+    ${[['history','전체 이력'],['agenda','협의회 안건'],['score','업체 정량평가'],['backup','백업·복원']].map(([k,l])=>`<button type="button" class="subtab ${S.statSub===k?'act':''}" onclick="S.statSub='${k}';render()">${l}</button>`).join('')}
+  </div>`;
+  let body = '';
+  if (S.statSub === 'history') body = renderStatsHistory();
+  else if (S.statSub === 'agenda') body = renderStatsAgenda();
+  else if (S.statSub === 'score') body = renderStatsScore();
+  else body = renderStatsBackup();
+  return `<div class="col">${nav}${body}</div>`;
+}
+
+/* 4-1. 전체 이력 */
+function renderStatsHistory() {
+  const all = collectAllFindings();
+  const comps = [...new Set(BERTHS.map(b => b.company))];
+  const filtered = all.filter(x => {
+    if (S.statF==='OPEN' && x.isRes) return false;
+    if (S.statF==='REP' && !x.isRep) return false;
+    if (S.statF==='RES' && !x.isRes) return false;
+    if (S.statF==='IMP' && !x.f.important) return false;
+    if (S.statComp !== 'ALL' && x.r.company !== S.statComp) return false;
+    if (S.statBerth !== 'ALL' && x.r.berthId !== S.statBerth) return false;
+    return true;
+  });
+  const rows = filtered.map(({r,f,isRep,isRes}) => `<div class="card row-b" style="align-items:flex-start">
+    <div style="min-width:0;flex:1">
+      <div style="font-size:13px;font-weight:800">${f.important?'★ ':''}[${r.vessel} · ${r.berth}] ${esc(f.issue)}</div>
+      <div style="font-size:12px;color:var(--txt-s);margin-top:2px">개선지도: ${esc(f.guidance||'-')}</div>
+      <div style="font-size:11px;color:var(--txt-m);margin-top:2px">${r.date} · ${r.company} · 위험 ${f.risk} · 담당 ${esc(f.owner||r.company)}</div>
+    </div>
+    <div class="col" style="align-items:flex-end;gap:4px;flex-shrink:0">
+      <span class="badge ${isRes?'b-grn':isRep?'b-red':'b-amb'}">${isRes?'개선확인':isRep?'반복지적':'미해결'}</span>
+      ${f.resolvedPhoto ? `<button type="button" class="btn btn-sm btn-navy" onclick="openBeforeAfterModal('${r.id}','${f.id}')">전·후 사진</button>` : ''}
+    </div>
+  </div>`).join('') || `<div class="card" style="text-align:center;font-size:12px;color:var(--txt-m)">해당 조건의 지적사항이 없습니다.</div>`;
+
+  return `<div class="col">
+    <div class="card col" style="gap:8px">
+      <div class="row-b">
+        <div class="row" style="flex-wrap:wrap;gap:4px">
+          ${[['ALL','전체'],['OPEN','미해결'],['REP','반복지적'],['RES','개선확인'],['IMP','★ 중요만']].map(([k,l])=>`<button type="button" class="btn btn-sm ${S.statF===k?'btn-navy':'btn-sub'}" onclick="S.statF='${k}';render()">${l}</button>`).join('')}
+        </div>
+        <button type="button" class="btn btn-sm btn-grn" onclick="exportHistoryCSV()">CSV 내보내기</button>
+      </div>
+      <div class="grid2" style="gap:6px">
+        <select class="inp" onchange="S.statComp=this.value;render()"><option value="ALL">전체 업체</option>${comps.map(c=>`<option ${S.statComp===c?'selected':''}>${c}</option>`).join('')}</select>
+        <select class="inp" onchange="S.statBerth=this.value;render()"><option value="ALL">전체 부두</option>${BERTHS.map(b=>`<option value="${b.id}" ${S.statBerth===b.id?'selected':''}>${b.vessel} · ${b.berth}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="col" style="gap:6px">${rows}</div>
+  </div>`;
+}
+function exportHistoryCSV() {
+  const lines = [['주차','점검일','선박','부두','업체','위험등급','이행담당','중요여부','상태','문제점','개선지도'].join(',')];
+  collectAllFindings().forEach(({r,f,isRep,isRes}) => {
+    lines.push([r.weekStart,r.date,r.vessel,r.berth,r.company,f.risk,f.owner||r.company,f.important?'Y':'N',isRes?'개선확인':isRep?'반복지적':'미해결',f.issue,f.guidance||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  });
+  downloadBlob(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'}), `씨월드_부두점검_이력_${TODAY}.csv`);
+}
+
+/* 4-2. 협의회 안건 자동 추출 */
+function getAgendaItems() {
+  const minW = addDays(S.week, -21);
+  return collectAllFindings().filter(x => (S.agendaScope === 'all' || x.r.weekStart >= minW) && (x.f.important || x.isRep));
+}
+function renderStatsAgenda() {
+  const items = getAgendaItems();
+  const rows = items.map(({r,f,isRep,isRes}, i) => `<tr>
+    <td style="text-align:center;font-weight:700">${i+1}</td>
+    <td><b>${r.vessel}</b><br/><span style="font-size:11px;color:var(--txt-m)">${r.berth} (${r.company})</span></td>
+    <td>${f.important?'<span class="badge b-amb">★중요</span> ':''}${isRep?'<span class="badge b-red">반복지적</span>':''}</td>
+    <td><b>${esc(f.issue)}</b><div style="font-size:11.5px;color:var(--txt-s)">→ ${esc(f.guidance||'-')}</div></td>
+    <td style="text-align:center"><span class="badge ${isRes?'b-grn':'b-amb'}">${isRes?'개선확인':'조치필요'}</span></td>
+  </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--txt-m)">추출된 협의회 안건(★중요 · 반복지적)이 없습니다.</td></tr>`;
+
+  return `<div class="col">
+    <div class="card col">
+      <div class="row-b">
+        <div><div style="font-size:14px;font-weight:800">월간 안전협의회 안건 자동 추출 (${items.length}건)</div><div style="font-size:11.5px;color:var(--txt-m)">★ 중요 및 반복지적 건만 자동 선별</div></div>
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn btn-sm ${S.agendaScope==='4w'?'btn-navy':'btn-sub'}" onclick="S.agendaScope='4w';render()">최근 4주</button>
+          <button type="button" class="btn btn-sm ${S.agendaScope==='all'?'btn-navy':'btn-sub'}" onclick="S.agendaScope='all';render()">전체 기간</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <button type="button" class="btn" onclick="copyAgendaText()">안건 텍스트 복사</button>
+        <button type="button" class="btn btn-navy" onclick="openAgendaCardPNG()">안건 카드 PNG</button>
+        <button type="button" class="btn btn-grn" onclick="printAgendaA4()">A4 안건표 인쇄</button>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="a4-tbl" style="border-color:var(--line-s)">
+        <tr><th style="width:36px">No</th><th style="width:140px">선박 / 부두</th><th style="width:90px">구분</th><th>안건 내용 (문제점 → 개선지도)</th><th style="width:74px">상태</th></tr>
+        ${rows}
+      </table>
+    </div>
+  </div>`;
+}
+function copyAgendaText() {
+  const items = getAgendaItems();
+  const txt = `[월간 안전보건협의체 안건 요약 (${S.agendaScope==='4w'?'최근 4주':'전체'})]\n` +
+    (items.map(({r,f,isRep,isRes},i)=>`${i+1}. [${f.important?'★중요':''}${isRep?(f.important?'·반복':'반복지적'):''}] ${r.vessel} ${r.berth}(${r.company})\n   - ${f.issue} → ${f.guidance||'-'} (${isRes?'개선확인':'조치필요'})`).join('\n') || '해당 안건 없음');
+  copyText(txt, '협의회 안건 텍스트가 복사되었습니다.');
+}
+function printAgendaA4() {
+  const items = getAgendaItems();
+  const rows = items.map(({r,f,isRep,isRes},i)=>`<tr><td style="text-align:center">${i+1}</td><td><b>${r.vessel}</b><br/>${r.berth} (${r.company})</td><td style="text-align:center">${f.important?'★중요 ':''}${isRep?'반복':''}</td><td><b>${esc(f.issue)}</b><br/>→ ${esc(f.guidance||'-')}</td><td style="text-align:center">${isRes?'개선확인':'조치필요'}</td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:16px">안건 없음</td></tr>`;
+  document.getElementById('print-root').innerHTML = `<div class="a4-page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">${SEAWORLD_SVG}<div style="font-size:9px;color:#475569">기준일: ${TODAY}</div></div>
+    <div style="text-align:center;font-size:17px;font-weight:800;margin-bottom:10px;border-bottom:2px solid #0F294A;padding-bottom:4px">월간 안전보건협의체 안건 요약표</div>
+    <table class="a4-tbl"><tr><th style="width:6%">No</th><th style="width:22%">선박 / 부두 / 업체</th><th style="width:12%">구분</th><th style="width:48%">안건 내용 (문제점 → 개선지도)</th><th style="width:12%">상태</th></tr>${rows}</table>
+  </div>`;
+  setTimeout(() => window.print(), 150);
+}
+let GEN_CARD = null;
+async function openAgendaCardPNG() {
+  const items = getAgendaItems(), W = 1080, PAD = 44, CW = W - PAD*2, FONT = 'sans-serif';
+  const H = 190 + Math.max(1, items.length) * 145 + 80;
+  const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#F1F5F9'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0F294A'; ctx.fillRect(0, 0, W, 175);
+  ctx.fillStyle = '#FCD34D'; ctx.font = `800 22px ${FONT}`; ctx.fillText('SEAWORLD 안전운항실', PAD, 52);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `800 40px ${FONT}`; ctx.fillText(`월간 안전협의회 안건 요약 (${items.length}건)`, PAD, 112);
+  ctx.fillStyle = '#CBD5E1'; ctx.font = `600 22px ${FONT}`; ctx.fillText(`기준: ${S.agendaScope==='4w'?'최근 4주':'전체 기간'} · ★중요 및 반복지적 자동 추출`, PAD, 152);
+  let y = 205;
+  if (!items.length) { ctx.fillStyle = '#64748B'; ctx.font = `700 26px ${FONT}`; ctx.fillText('추출된 안건이 없습니다.', PAD, y + 40); }
+  else items.forEach(({r,f,isRep,isRes}, i) => {
+    rRect(ctx, PAD, y, CW, 128, 16); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = isRep ? '#EF4444' : '#F59E0B'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#0F294A'; ctx.font = `800 24px ${FONT}`; ctx.fillText(`${i+1}. ${r.vessel} · ${r.berth} (${r.company})  [${f.important?'★중요 ':''}${isRep?'반복지적':''}]`, PAD + 22, y + 40);
+    ctx.fillStyle = '#0F172A'; ctx.font = `700 24px ${FONT}`; ctx.fillText(f.issue.slice(0, 46), PAD + 22, y + 78);
+    ctx.fillStyle = '#475569'; ctx.font = `500 21px ${FONT}`; ctx.fillText(`→ ${(f.guidance||'-').slice(0, 50)}  (${isRes?'개선확인':'조치필요'})`, PAD + 22, y + 110);
+    y += 142;
+  });
+  const blob = await new Promise(res => cvs.toBlob(res, 'image/png'));
+  GEN_CARD = { dataUrl: cvs.toDataURL('image/png'), blob, name: `씨월드_협의회안건_${TODAY}.png` };
+  showGenericCardModal('월간 안전협의회 안건 카드 PNG');
+}
+
+/* 4-3. 업체 100점 정량평가 */
+function calcCompanyScores() {
+  const comps = [...new Set(BERTHS.map(b => b.company))], rules = S.scoreRules;
+  const all = collectAllFindings();
+  return comps.map(c => {
+    const mine = all.filter(x => x.r.company === c);
+    const defect = mine.length, high = mine.filter(x => x.f.risk === '상').length;
+    const rep = mine.filter(x => x.isRep).length, res = mine.filter(x => x.isRes).length;
+    const raw = 100 + defect * rules.defect + high * rules.high + rep * rules.repeat + res * rules.resolved;
+    const score = Math.max(0, Math.min(100, raw));
+    const grade = score >= 90 ? { t:'우수', cls:'b-grn', bar:'#10B981' } : score >= 80 ? { t:'양호', cls:'b-ind', bar:'#3B82F6' } : score >= 70 ? { t:'주의', cls:'b-amb', bar:'#F59E0B' } : { t:'위험', cls:'b-red', bar:'#EF4444' };
+    return { company: c, score, grade, defect, high, rep, res };
+  }).sort((a,b) => a.score - b.score);
+}
+function renderStatsScore() {
+  const rows = calcCompanyScores(), r = S.scoreRules;
+  return `<div class="col">
+    <div class="card col">
+      <div class="row-b">
+        <div><div style="font-size:14px;font-weight:800">수급사별 100점 정량평가 자동 집계</div><div style="font-size:11.5px;color:var(--txt-m)">누적 점검 데이터 기반 감점제 산출</div></div>
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn btn-sm" onclick="copyScoreText()">텍스트 복사</button>
+          <button type="button" class="btn btn-sm btn-navy" onclick="openScoreCardPNG()">평가표 PNG</button>
+          <button type="button" class="btn btn-sm btn-grn" onclick="exportScoreCSV()">CSV</button>
+        </div>
+      </div>
+      <div class="grid4 sub-box" style="gap:6px">
+        <div><label class="lbl">미흡 건당</label><input type="number" class="inp" value="${r.defect}" onchange="S.scoreRules.defect=Number(this.value);saveAll();render()"/></div>
+        <div><label class="lbl">위험 '상' 추가</label><input type="number" class="inp" value="${r.high}" onchange="S.scoreRules.high=Number(this.value);saveAll();render()"/></div>
+        <div><label class="lbl">반복지적 추가</label><input type="number" class="inp" value="${r.repeat}" onchange="S.scoreRules.repeat=Number(this.value);saveAll();render()"/></div>
+        <div><label class="lbl">개선확인 회복</label><input type="number" class="inp" value="${r.resolved}" onchange="S.scoreRules.resolved=Number(this.value);saveAll();render()"/></div>
+      </div>
+    </div>
+    <div class="col" style="gap:8px">
+      ${rows.map(x => `<div class="card col" style="gap:6px">
+        <div class="row-b">
+          <div class="row"><span style="font-size:15px;font-weight:800">${x.company}</span><span class="badge ${x.grade.cls}">${x.grade.t}</span></div>
+          <span style="font-size:18px;font-weight:800;color:${x.grade.bar}">${x.score}점</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${x.score}%;background:${x.grade.bar}"></div></div>
+        <div class="row-b" style="font-size:11.5px;color:var(--txt-m)">
+          <span>미흡 ${x.defect}건 (${x.defect*r.defect}) · 위험상 ${x.high}건 (${x.high*r.high}) · 반복 ${x.rep}건 (${x.rep*r.repeat})</span>
+          <span style="color:var(--grn);font-weight:700">개선확인 ${x.res}건 (+${x.res*r.resolved})</span>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function copyScoreText() {
+  const rows = calcCompanyScores();
+  const txt = `[수급사 안전관리 정량평가 (100점 만점 · ${TODAY})]\n` +
+    rows.map(x => `• ${x.company}: ${x.score}점 (${x.grade.t}) — 미흡 ${x.defect}, 위험상 ${x.high}, 반복 ${x.rep}, 개선확인 ${x.res}`).join('\n');
+  copyText(txt, '업체 정량평가표 텍스트가 복사되었습니다.');
+}
+function exportScoreCSV() {
+  const lines = [['업체명','점수','등급','미흡건수','위험상','반복지적','개선확인'].join(',')];
+  calcCompanyScores().forEach(x => lines.push([x.company,x.score,x.grade.t,x.defect,x.high,x.rep,x.res].join(',')));
+  downloadBlob(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'}), `씨월드_업체정량평가_${TODAY}.csv`);
+}
+async function openScoreCardPNG() {
+  const rows = calcCompanyScores(), W = 1080, PAD = 44, CW = W - PAD*2, FONT = 'sans-serif';
+  const H = 200 + rows.length * 145 + 70;
+  const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#F1F5F9'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0F294A'; ctx.fillRect(0, 0, W, 175);
+  ctx.fillStyle = '#93C5FD'; ctx.font = `800 22px ${FONT}`; ctx.fillText('SEAWORLD 안전운항실 수급사 안전관리', PAD, 52);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = `800 40px ${FONT}`; ctx.fillText(`수급사별 100점 정량평가표 (${TODAY})`, PAD, 112);
+  ctx.fillStyle = '#CBD5E1'; ctx.font = `600 21px ${FONT}`; ctx.fillText(`기준: 미흡 ${S.scoreRules.defect} · 위험상 ${S.scoreRules.high} · 반복 ${S.scoreRules.repeat} · 개선확인 +${S.scoreRules.resolved}`, PAD, 152);
+  let y = 205;
+  rows.forEach(x => {
+    rRect(ctx, PAD, y, CW, 126, 16); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#0F172A'; ctx.font = `800 30px ${FONT}`; ctx.fillText(`${x.company}  [${x.grade.t}]`, PAD + 24, y + 44);
+    ctx.fillStyle = x.grade.bar; ctx.font = `800 36px ${FONT}`; const sw = ctx.measureText(`${x.score}점`).width; ctx.fillText(`${x.score}점`, W - PAD - 24 - sw, y + 46);
+    rRect(ctx, PAD + 24, y + 62, CW - 48, 18, 9); ctx.fillStyle = '#E2E8F0'; ctx.fill();
+    rRect(ctx, PAD + 24, y + 62, Math.max(18, Math.round((CW - 48) * x.score / 100)), 18, 9); ctx.fillStyle = x.grade.bar; ctx.fill();
+    ctx.fillStyle = '#475569'; ctx.font = `600 21px ${FONT}`; ctx.fillText(`미흡 ${x.defect}건 · 위험상 ${x.high}건 · 반복지적 ${x.rep}건 · 개선확인 ${x.res}건`, PAD + 24, y + 110);
+    y += 140;
+  });
+  const blob = await new Promise(res => cvs.toBlob(res, 'image/png'));
+  GEN_CARD = { dataUrl: cvs.toDataURL('image/png'), blob, name: `씨월드_정량평가_${TODAY}.png` };
+  showGenericCardModal('수급사 정량평가표 카드 PNG');
+}
+function showGenericCardModal(title) {
+  showModal(`<div class="col">
+    <div class="row-b"><span style="font-size:14px;font-weight:800">${title}</span><button type="button" class="btn btn-sm btn-sub" onclick="closeModal()">닫기</button></div>
+    <div class="sub-box" style="text-align:center"><img src="${GEN_CARD.dataUrl}" style="width:100%;max-height:52vh;object-fit:contain;border-radius:8px"/></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+      <button type="button" class="btn btn-navy" onclick="copyBlobToClipboard(GEN_CARD.blob)">이미지 복사</button>
+      <button type="button" class="btn btn-grn" onclick="shareGenericCard(GEN_CARD)">공유</button>
+      <button type="button" class="btn" onclick="downloadBlob(GEN_CARD.blob, GEN_CARD.name)">PNG 저장</button>
+    </div>
+  </div>`);
+}
+
+/* 4-4. JSON 원클릭 백업·복원 */
+function getBackupJSON() {
+  return JSON.stringify({
+    ver: 'pro-v1', exportedAt: new Date().toISOString(),
+    inspections: S.inspections, activities: S.activities, weeklyMeta: S.weeklyMeta,
+    phrases: S.phrases, actPresets: S.actPresets, scoreRules: S.scoreRules
+  }, null, 2);
+}
+function renderStatsBackup() {
+  return `<div class="col">
+    <div class="card col">
+      <div><div style="font-size:14px;font-weight:800">JSON 원클릭 백업 · 복원</div><div style="font-size:11.5px;color:var(--txt-m)">현재 저장소: ${Store.mode} · 점검 ${S.inspections.length}건 · 활동 ${S.activities.length}건 · 상용구 ${S.phrases.length}건</div></div>
+      <div class="grid2" style="gap:8px">
+        <button type="button" class="btn btn-navy" onclick="exportBackupFile()">JSON 백업 파일 다운로드</button>
+        <label class="btn" style="cursor:pointer">JSON 백업 파일 불러오기<input type="file" accept=".json,application/json" class="hidden" onchange="onImportFile(event)"/></label>
+      </div>
+    </div>
+    <div class="card col">
+      <div class="row-b">
+        <span style="font-size:13px;font-weight:800">샌드박스/미리보기용 JSON 텍스트 백업·복원</span>
+        <button type="button" class="btn btn-sm btn-navy" onclick="copyText(getBackupJSON(),'전체 백업 JSON 텍스트가 복사되었습니다.')">JSON 텍스트 복사</button>
+      </div>
+      <textarea id="bk-txt" rows="5" class="inp" placeholder="복원할 JSON 텍스트를 여기에 붙여넣은 뒤 아래 버튼을 누르세요"></textarea>
+      <button type="button" class="btn btn-grn" onclick="previewRestoreJSON(document.getElementById('bk-txt').value)">붙여넣은 JSON 복원 미리보기</button>
+    </div>
+  </div>`;
+}
+function exportBackupFile() {
+  downloadBlob(new Blob([getBackupJSON()], { type: 'application/json' }), `SEAWORLD_부두점검_백업_${TODAY}.json`);
+}
+function onImportFile(e) {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => previewRestoreJSON(fr.result);
+  fr.readAsText(f);
+}
+let PENDING_RESTORE = null;
+function previewRestoreJSON(raw) {
+  try {
+    const d = JSON.parse(raw);
+    if (!Array.isArray(d.inspections)) return toast('올바른 백업 JSON 형식이 아닙니다.');
+    PENDING_RESTORE = d;
+    showModal(`<div class="col">
+      <div style="font-size:14px;font-weight:800">백업 데이터 복원 확인</div>
+      <div class="sub-box" style="font-size:12.5px">
+        • 부두 점검 기록: <b>${d.inspections.length}건</b><br/>
+        • 안전보건 활동: <b>${(d.activities||[]).length}건</b><br/>
+        • 지적 상용구: <b>${(d.phrases||DEFAULT_PHRASES).length}건</b> · 활동 프리셋: <b>${(d.actPresets||DEFAULT_ACT_PRESETS).length}건</b>
+      </div>
+      <div style="font-size:11.5px;color:var(--red);font-weight:700">※ 현재 브라우저에 저장된 데이터를 덮어씁니다.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="btn btn-sub" onclick="closeModal()">취소</button>
+        <button type="button" class="btn btn-navy" onclick="confirmRestoreJSON()">덮어쓰기 복원 실행</button>
+      </div>
+    </div>`);
+  } catch (err) { toast('JSON 파싱 오류: 내용을 확인하세요.'); }
+}
+function confirmRestoreJSON() {
+  if (!PENDING_RESTORE) return;
+  const d = PENDING_RESTORE;
+  S.inspections = d.inspections; S.activities = d.activities || []; S.weeklyMeta = d.weeklyMeta || {};
+  if (d.phrases) S.phrases = d.phrases; if (d.actPresets) S.actPresets = d.actPresets; if (d.scoreRules) S.scoreRules = d.scoreRules;
+  PENDING_RESTORE = null; saveAll(); closeModal(); render(); toast('백업 데이터가 복원되었습니다.');
+}
+
+/* ==================== A4 MODAL & DYNAMIC EXPORT ==================== */
+function showModal(html) { document.getElementById('modal-box').innerHTML = html; document.getElementById('modal-bg').classList.add('open'); }
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+function openA4Modal(mode, rec) {
+  window._tmpRec = rec;
+  const html = mode==='indiv'?buildA4Indiv(rec):mode==='act'?buildA4Activity(rec):buildA4Weekly();
+  showModal(`<div class="col">
+    <div class="row-b"><span style="font-size:14px;font-weight:800">A4 보고서 미리보기</span><button type="button" class="btn btn-sm btn-sub" onclick="closeModal()">닫기</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+      ${mode==='indiv'?`<button type="button" class="btn btn-sm btn-amb" onclick="quickShareKakaoCard(window._tmpRec)">카톡 카드</button><button type="button" class="btn btn-sm btn-sub" onclick="openKakaoCardModal(window._tmpRec)">⚙</button>`:''}
+      <button type="button" class="btn btn-sm" style="flex:1" onclick="exportA4('png','${mode}',window._tmpRec)">PNG 공유</button>
+      <button type="button" class="btn btn-sm btn-navy" style="flex:1" onclick="exportA4('pdf','${mode}',window._tmpRec)">PDF 공유 / 인쇄</button>
+    </div>
+    <div class="a4-wrap">${html}</div>
+  </div>`);
+}
+function copyKakaoIndiv(recId) {
+  const r = S.inspections.find(x => x.id === recId) || S.editRec; if (!r) return;
+  const fs = (r.findings||[]).filter(f => f.issue && f.issue.trim());
+  const body = fs.length ? fs.map((f,i) => `${i+1}. ${f.important?'[중요] ':''}${f.issue}\n   → ${f.guidance||'-'}`).join('\n') : '• 특이 지적사항 없음 (전 항목 양호)';
+  copyText(`[부두 안전순회점검] ${r.vessel} · ${r.berth}\n• 일시: ${r.date} ${r.time||''} (${r.workType})\n• 업체: ${r.company}\n${body}`, '카톡용 요약 텍스트가 복사되었습니다.');
+}
+function copyKakaoWeekly() {
+  const lines = [`[주간 부두 안전점검 요약] ${weekRangeLbl(S.week)}`];
+  S.inspections.filter(r => r.weekStart === S.week).forEach(r => {
+    const fs = (r.findings||[]).filter(f => f.issue && f.issue.trim());
+    if (fs.length) lines.push(`■ ${r.vessel} (${r.berth})\n` + fs.map(f => ` - ${f.important?'[중요] ':''}${f.issue} → ${f.guidance||'-'}`).join('\n'));
+  });
+  copyText(lines.join('\n'), '주간 요약 텍스트가 복사되었습니다.');
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) return res();
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+async function exportA4(fmt, mode, rec) {
+  const pr = document.getElementById('print-root');
+  if (mode === 'weekly') pr.innerHTML = buildA4Weekly();
+  else if (mode === 'indiv') pr.innerHTML = buildA4Indiv(rec || S.editRec);
+  else if (mode === 'act') pr.innerHTML = buildA4Activity(rec);
+  else if (mode === 'bundle') pr.innerHTML = buildA4Weekly() + S.inspections.filter(r=>r.weekStart===S.week&&r.status==='done').map(buildA4Indiv).join('') + S.activities.filter(a=>a.weekStart===S.week).map(buildA4Activity).join('');
+  toast('보고서 생성 중...');
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if (fmt === 'pdf') await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    pr.style.display = 'block'; pr.style.position = 'fixed'; pr.style.left = '-9999px';
+    const pages = Array.from(pr.querySelectorAll('.a4-page'));
+    if (fmt === 'png') {
+      const cvs = await window.html2canvas(pages[0], { scale: 2, backgroundColor: '#FFFFFF' });
+      const blob = await new Promise(r => cvs.toBlob(r, 'image/png'));
+      const file = new File([blob], `씨월드_보고서_${S.week}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '부두 안전점검 보고서' });
+      else downloadBlob(blob, file.name);
+    } else {
+      const { jsPDF } = window.jspdf, pdf = new jsPDF('p', 'mm', 'a4');
+      for (let i = 0; i < pages.length; i++) {
+        if (i > 0) pdf.addPage();
+        const cvs = await window.html2canvas(pages[i], { scale: 1.8, backgroundColor: '#FFFFFF' });
+        pdf.addImage(cvs.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297);
+      }
+      const file = new File([pdf.output('blob')], `씨월드_보고서_${S.week}.pdf`, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '부두 안전점검 PDF' });
+      else pdf.save(file.name);
+    }
+    pr.style.display = 'none'; pr.style.position = ''; pr.style.left = '';
+  } catch (e) {
+    pr.style.display = ''; pr.style.position = ''; pr.style.left = '';
+    toast('오프라인/제한 환경: 인쇄 창으로 전환합니다.'); setTimeout(() => window.print(), 250);
+  }
+}
+
+/* ==================== KEYBOARD SHORTCUTS ==================== */
+window.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '', inInp = ['INPUT','TEXTAREA','SELECT'].includes(tag);
+  if (e.key === 'Escape') {
+    if (inInp) { document.activeElement.blur(); return; }
+    if (document.getElementById('modal-bg').classList.contains('open')) { closeModal(); return; }
+    if (S.tab === 'inspect' && S.sub === 'step2') { syncS2(); S.sub = 'step1'; render(); scrollTopAll(); return; }
+    if (S.tab === 'inspect' && S.sub === 'step1') { S.sub = 'list'; render(); scrollTopAll(); return; }
+    return;
+  }
+  if (e.altKey && ['1','2','3','4'].includes(e.key)) { e.preventDefault(); setTab(['inspect','activity','weekly','stats'][Number(e.key)-1]); return; }
+  if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); shiftWeek(-7); return; }
+  if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); shiftWeek(7); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === 'b' && S.sub === 'step2') { e.preventDefault(); toggleImportant(); return; }
+  if (e.ctrlKey && ['1','2','3','4'].includes(e.key) && S.sub === 'step2') { e.preventDefault(); switchSlot(Number(e.key)-1); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === 's' && S.tab === 'inspect') { e.preventDefault(); if (S.sub === 'step1') saveStep1(); else if (S.sub === 'step2') saveSlotAndNext(); return; }
+  if (e.ctrlKey && e.key === 'Enter' && S.tab === 'inspect' && S.sub !== 'list') { e.preventDefault(); finishInspect(); return; }
+  if (inInp) return;
+  if (S.tab === 'inspect' && S.sub === 'list') {
+    if (e.key.toLowerCase() === 'n') openNextUnrecorded();
+    if (e.key.toLowerCase() === 'v') { S.grp = S.grp === 'vessel' ? 'port' : 'vessel'; render(); }
+    if (e.key.toLowerCase() === 'u') { S.remFirst = !S.remFirst; render(); }
+  } else if (S.tab === 'inspect' && S.sub === 'step1') {
+    if (e.key.toLowerCase() === 'f') setAllGood();
+    if (e.key === 'ArrowDown') { e.preventDefault(); S.s1Focus = (S.s1Focus + 1) % 6; render(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); S.s1Focus = (S.s1Focus + 5) % 6; render(); }
+    if (e.key === '1') setCheck(S.s1Focus, '양호');
+    if (e.key === '2') setCheck(S.s1Focus, '미흡');
+    if (e.key === '3') setCheck(S.s1Focus, '해당없음');
+  }
+});
+
+/* ==================== RENDER & SYNC BOOT ==================== */
+function render() {
+  renderHeader();
+  const main = document.getElementById('app-main');
+  if (S.tab === 'inspect') main.innerHTML = S.sub === 'step1' ? renderStep1() : S.sub === 'step2' ? renderStep2() : renderInspectList();
+  else if (S.tab === 'activity') main.innerHTML = renderActivityTab();
+  else if (S.tab === 'weekly') main.innerHTML = renderWeeklyTab();
+  else main.innerHTML = renderStatsTab();
+}
+(function boot() {
+  if (Store.loadSync('dark') === true) document.documentElement.classList.add('dark');
+  const ins = Store.loadSync('inspections'), acts = Store.loadSync('activities');
+  if (ins && acts && Store.loadSync('ver') === 'pro-v1') {
+    S.inspections = ins; S.activities = acts;
+    S.weeklyMeta = Store.loadSync('weeklyMeta') || {};
+    S.phrases = Store.loadSync('phrases') || JSON.parse(JSON.stringify(DEFAULT_PHRASES));
+    S.actPresets = Store.loadSync('actPresets') || JSON.parse(JSON.stringify(DEFAULT_ACT_PRESETS));
+    S.scoreRules = Store.loadSync('scoreRules') || { ...DEFAULT_SCORE_RULES };
+  } else {
+    const seed = buildSeed();
+    S.inspections = seed.inspections; S.activities = seed.activities; S.weeklyMeta = seed.weeklyMeta;
+    saveAll(); Store.save('ver', 'pro-v1');
+  }
+  render();
+  Store.initIDB();
+})();
+</script>
+</body>
+</html>
+```
